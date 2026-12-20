@@ -134,7 +134,7 @@ public final class LobbyCore extends JavaPlugin implements Listener, PluginMessa
             world.getBlockAt(centre.getBlockX() + x, y, centre.getBlockZ() + z).setType(edge ? trim : floor, false);
             for (int dy = 0; dy <= 2; dy++) {
                 Material existing = world.getBlockAt(centre.getBlockX() + x, y + 1 + dy, centre.getBlockZ() + z).getType();
-                if (existing.isAir() || existing == Material.GRASS || existing == Material.TALL_GRASS || existing == Material.SNOW)
+                if (existing.isAir() || existing == Material.SHORT_GRASS || existing == Material.TALL_GRASS || existing == Material.SNOW)
                     world.getBlockAt(centre.getBlockX() + x, y + 1 + dy, centre.getBlockZ() + z).setType(Material.AIR, false);
             }
         }
