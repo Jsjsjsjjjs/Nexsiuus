@@ -1,0 +1,60 @@
+# One arena per server. The template world folder (in the server root) is copied to
+# "bw-game" on every start, so the map resets itself. Restart the server after each game
+# (the plugin shuts it down and sends players back to your lobby).
+single-server-mode: true
+template-world: bedwars-template
+# Optional stable ID from maps/manifest.yml. When set, the verified imported map is used as the reset template.
+map-id: ""
+runtime-registry: maps/generated/runtime-map-registry.yml
+game-world: bw-game          # Set a unique value on each backend instance.
+lobby-server: lobby        # server name in your Velocity/BungeeCord config
+ip: play.blockrift.net
+min-players: 2
+team-size: 1               # 1 = solos, 2 = doubles, 4 = fours
+countdown: 20
+void-y: 0
+
+# All coordinates are in the template world: x,y,z[,yaw,pitch]
+waiting-spawn: "0.5,150,0.5,0,0"
+
+# Team names must be dye colors: RED, BLUE, GREEN, YELLOW, CYAN, WHITE, PINK, GRAY, ...
+# bed = one half of the bed block, gen = where the team's iron and gold spawn.
+teams:
+  RED:  {spawn: "50.5,70,0.5,90,0",   bed: "46,70,0",  gen: "52.5,70,3.5"}
+  BLUE: {spawn: "-49.5,70,0.5,-90,0", bed: "-45,70,0", gen: "-51.5,70,3.5"}
+
+diamond-gens: ["0.5,70,20.5", "0.5,70,-19.5"]
+emerald-gens: ["0.5,75,0.5"]
+shops: ["48.5,70,-3.5,0,0", "-47.5,70,-3.5,0,0"]
+
+# RESULT:amount|COST:price|Display name   (WOOL = team-colored, ARMOR_<TIER> = permanent armor)
+shop:
+  - "WOOL:16|IRON_INGOT:4|Wool"
+  - "END_STONE:12|IRON_INGOT:24|End Stone"
+  - "OAK_PLANKS:16|GOLD_INGOT:4|Planks"
+  - "STONE_SWORD:1|IRON_INGOT:10|Stone Sword"
+  - "IRON_SWORD:1|GOLD_INGOT:7|Iron Sword"
+  - "DIAMOND_SWORD:1|EMERALD:4|Diamond Sword"
+  - "ARMOR_CHAINMAIL:1|IRON_INGOT:40|Chainmail Armor"
+  - "ARMOR_IRON:1|GOLD_INGOT:12|Iron Armor"
+  - "ARMOR_DIAMOND:1|EMERALD:6|Diamond Armor"
+  - "BOW:1|GOLD_INGOT:12|Bow"
+  - "ARROW:8|GOLD_INGOT:2|Arrows"
+  - "GOLDEN_APPLE:1|GOLD_INGOT:3|Golden Apple"
+  - "TNT:1|GOLD_INGOT:4|TNT"
+  - "ENDER_PEARL:1|EMERALD:4|Ender Pearl"
+  - "WATER_BUCKET:1|GOLD_INGOT:3|Water Bucket"
+  - "SHEARS:1|IRON_INGOT:20|Shears"
+  - "IRON_PICKAXE:1|IRON_INGOT:10|Pickaxe"
+
+# Highest Y players may place blocks at (keeps people from building out of the map).
+max-build-y: 120
+
+# Optional live match registry integration. Leave url/key empty to disable.
+map-name: unassigned
+mode: solo
+match-api:
+  url: ""
+  key: "" # Set the same NEXUS_MATCH_API_KEY used by the website.
+  backend: "" # Unique proxy backend name, e.g. bedwars-solo-1
+  match-id: "" # Stable unique ID for this single-match backend, e.g. bedwars-solo-1-match

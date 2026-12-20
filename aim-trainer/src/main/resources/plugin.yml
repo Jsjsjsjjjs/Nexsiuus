@@ -1,0 +1,12 @@
+name: NexusAim
+version: 2.0.0
+main: dev.nexus.aim.AimTrainer
+api-version: '1.21'
+description: Aim Lab style aim training inside Minecraft
+commands:
+  aim:
+    description: Aim trainer (menu, stop, top, admin setup)
+    aliases: [aimtrainer]
+permissions:
+  aim.admin:
+    default: op

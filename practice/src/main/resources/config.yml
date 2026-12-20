@@ -1,0 +1,90 @@
+# Set with /pvp setlobby and /pvp arena <name> <1|2> while standing where you want.
+single-server-mode: true
+# When the Map Importer registry exists, only verified imported Practice worlds are eligible.
+# If it is absent, the explicit arenas below remain usable for legacy/manual setups.
+use-runtime-registry: true
+runtime-registry: maps/generated/runtime-map-registry.yml
+lobby: ""
+# Players who fall this far below the arena spawns lose the round.
+arena-void-depth: 10
+
+# Ranked needs MySQL (run database/schema.sql first). Unranked works without it.
+database:
+  enabled: false
+  url: "jdbc:mysql://127.0.0.1:3306/nexus?useSSL=false&serverTimezone=UTC"
+  user: nexus
+  password: CHANGE_THIS_GAME_PASSWORD
+ranked:
+  k-factor: 32
+  window-start: 100    # allowed rating gap when you first queue
+  window-growth: 25    # gap grows by this much for every second waited
+
+# items: MATERIAL[:amount[:potion_type]]   armor: helmet/chestplate/leggings/boots
+# damage: false = hits only knock back (sumo, boxing)   hit-goal: first to N hits wins
+# liquid-loss: touching water or lava loses   effects: effect[:level]   fill-potions: fills free slots
+kits:
+  sword:
+    icon: IRON_SWORD
+    ranked: true
+    items: [IRON_SWORD, "COOKED_BEEF:32"]
+    armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
+  nodebuff:
+    icon: SPLASH_POTION
+    ranked: true
+    items: [DIAMOND_SWORD, "ENDER_PEARL:16", "COOKED_BEEF:64"]
+    fill-potions: strong_healing
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  boxing:
+    icon: LEATHER_CHESTPLATE
+    ranked: true
+    damage: false
+    hit-goal: 100
+    effects: ["speed:1"]
+  sumo:
+    icon: LEAD
+    ranked: true
+    damage: false
+    liquid-loss: true
+  archer:
+    icon: BOW
+    items: [BOW, "ARROW:64", STONE_SWORD, "COOKED_BEEF:8"]
+    armor: {helmet: LEATHER_HELMET, chestplate: LEATHER_CHESTPLATE, leggings: LEATHER_LEGGINGS, boots: LEATHER_BOOTS}
+  gapple:
+    icon: GOLDEN_APPLE
+    items: [DIAMOND_SWORD, "GOLDEN_APPLE:16", "ENDER_PEARL:2"]
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  nethpot:
+    icon: SPLASH_POTION
+    ranked: true
+    items: [NETHERITE_SWORD, "ENDER_PEARL:16", "COOKED_BEEF:64", "TOTEM_OF_UNDYING:1"]
+    fill-potions: strong_healing
+    armor: {helmet: NETHERITE_HELMET, chestplate: NETHERITE_CHESTPLATE, leggings: NETHERITE_LEGGINGS, boots: NETHERITE_BOOTS}
+  diamond_pot:
+    icon: SPLASH_POTION
+    ranked: true
+    items: [DIAMOND_SWORD, "ENDER_PEARL:16", "COOKED_BEEF:64"]
+    fill-potions: strong_healing
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  mace:
+    icon: MACE
+    ranked: true
+    items: [MACE, "WIND_CHARGE:16", "ENDER_PEARL:8", "GOLDEN_APPLE:8", "COOKED_BEEF:32"]
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  uhc:
+    icon: GOLDEN_APPLE
+    ranked: true
+    items: [DIAMOND_SWORD, BOW, "ARROW:32", "GOLDEN_APPLE:8", "WATER_BUCKET:1", "LAVA_BUCKET:1", "COOKED_BEEF:32"]
+    armor: {helmet: DIAMOND_HELMET, chestplate: IRON_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  smp:
+    icon: DIAMOND_AXE
+    ranked: true
+    items: [DIAMOND_SWORD, DIAMOND_AXE, SHIELD, "ENDER_PEARL:8", "GOLDEN_APPLE:8", "COOKED_BEEF:32", "WATER_BUCKET:1"]
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+
+# Easiest: generate these from the map schematics with maps/tools/make_configs.py
+# Coordinates below are derived from maps/metadata/aether_ring.json and the
+# map-importer's default paste origin (0,64,0). Change only after in-game review.
+arenas:
+  aether_ring:
+    '1': "nexus_practice_aether_ring,15.5,69.1,32.5,-90,0"
+    '2': "nexus_practice_aether_ring,49.5,69.1,32.5,90,0"

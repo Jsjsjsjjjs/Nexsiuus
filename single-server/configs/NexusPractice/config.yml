@@ -1,0 +1,61 @@
+# Set with /pvp setlobby and /pvp arena <name> <1|2> while standing where you want.
+lobby: ""
+# Players who fall this far below the arena spawns lose the round.
+arena-void-depth: 10
+
+# Ranked needs MySQL (run database/schema.sql first). Unranked works without it.
+database:
+  enabled: false
+  url: "jdbc:mysql://127.0.0.1:3306/nexus?useSSL=false&serverTimezone=UTC"
+  user: nexus
+  password: CHANGE_THIS_GAME_PASSWORD
+ranked:
+  k-factor: 32
+  window-start: 100    # allowed rating gap when you first queue
+  window-growth: 25    # gap grows by this much for every second waited
+
+# items: MATERIAL[:amount[:potion_type]]   armor: helmet/chestplate/leggings/boots
+# damage: false = hits only knock back (sumo, boxing)   hit-goal: first to N hits wins
+# liquid-loss: touching water or lava loses   effects: effect[:level]   fill-potions: fills free slots
+kits:
+  sword:
+    icon: IRON_SWORD
+    ranked: true
+    items: [IRON_SWORD, "COOKED_BEEF:32"]
+    armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
+  nodebuff:
+    icon: SPLASH_POTION
+    ranked: true
+    items: [DIAMOND_SWORD, "ENDER_PEARL:16", "COOKED_BEEF:64"]
+    fill-potions: strong_healing
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  boxing:
+    icon: LEATHER_CHESTPLATE
+    ranked: true
+    damage: false
+    hit-goal: 100
+    effects: ["speed:1"]
+  sumo:
+    icon: LEAD
+    ranked: true
+    damage: false
+    liquid-loss: true
+  archer:
+    icon: BOW
+    items: [BOW, "ARROW:64", STONE_SWORD, "COOKED_BEEF:8"]
+    armor: {helmet: LEATHER_HELMET, chestplate: LEATHER_CHESTPLATE, leggings: LEATHER_LEGGINGS, boots: LEATHER_BOOTS}
+  gapple:
+    icon: GOLDEN_APPLE
+    items: [DIAMOND_SWORD, "GOLDEN_APPLE:16", "ENDER_PEARL:2"]
+    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+
+# Easiest: generate these from the map schematics with maps/tools/make_configs.py
+# Coordinates below are derived from maps/metadata/aether_ring.json and the
+# map-importer's default paste origin (0,64,0). Change only after in-game review.
+arenas:
+  aether_ring:
+    '1': "nexus_practice_aether_ring,15.5,69.1,32.5,-90,0"
+    '2': "nexus_practice_aether_ring,49.5,69.1,32.5,90,0"
+
+# Single-server mode: preserve the lobby inventory on ordinary server joins.
+single-server-mode: true

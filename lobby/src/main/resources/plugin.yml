@@ -1,0 +1,22 @@
+name: NexusLobby
+version: 2.0.0
+main: dev.nexus.lobby.LobbyCore
+api-version: '1.21'
+description: Lobby for Bedwars, PvP practice and minigames networks
+commands:
+  setlobby:
+    description: Set the lobby spawn to your location
+    permission: lobby.admin
+  spawn:
+    description: Teleport to the lobby spawn
+  nexusnpc:
+    description: Create or remove persistent game selector NPCs
+    permission: lobby.admin
+  nexussetup:
+    description: Provision missing NEXUS hub worlds, plazas and NPCs
+    permission: lobby.admin
+permissions:
+  lobby.admin:
+    default: op
+  lobby.build:
+    default: op

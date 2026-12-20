@@ -1,0 +1,13 @@
+name: NexusMapImporter
+version: 2.0.0
+main: dev.nexus.maps.NexusMapImporter
+api-version: '1.21'
+depend: [WorldEdit]
+commands:
+  nexusmaps:
+    description: Import and inspect NEXUS maps from the source manifest
+    usage: /nexusmaps <status|check <id|category|all>|verify <id>|backup <id>|restore <id> <backup-file.zip>|import <id|category|all> [--dry-run] [--replace]|reload>
+    permission: nexus.maps.admin
+permissions:
+  nexus.maps.admin:
+    default: op

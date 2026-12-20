@@ -1,0 +1,130 @@
+# LobbyCore config. Text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
+spawn:
+  world: world
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+void-y: 0
+
+join:
+  title: "<gradient:#ff7a3d:#ffd43b><bold>NEXUS</bold></gradient>"
+  subtitle: "<gray>Bedwars · PvP · Minigames"
+  message: "<gray>Welcome, <white>%player%<gray>. Right-click the compass to pick a game."
+
+scoreboard:
+  title: "<gradient:#ff7a3d:#ffd43b><bold>NEXUS</bold></gradient>"
+  lines:
+    - "<dark_gray>play.example.net"
+    - ""
+    - "<white>Player: <aqua>%player%"
+    - "<white>Online: <green>%total%"
+    - ""
+    - "<yellow>play.example.net"
+
+menu:
+  title: "<dark_gray>Select a game"
+
+# 'server' must match the server name in your Velocity/BungeeCord config.
+games:
+  bedwars:
+    name: "<red><bold>Bedwars"
+    material: RED_BED
+    slot: 11
+    server: bedwars
+    lore:
+      - "<gray>Protect your bed, destroy theirs."
+      - ""
+      - "<white>%count% <gray>playing"
+      - "<green>Click to join"
+  pvp:
+    name: "<aqua><bold>PvP Practice"
+    material: DIAMOND_SWORD
+    slot: 13
+    server: practice
+    lore:
+      - "<gray>Duels, kits and an open arena."
+      - ""
+      - "<white>%count% <gray>playing"
+      - "<green>Click to join"
+  minigames:
+    name: "<green><bold>Minigames"
+    material: FIREWORK_ROCKET
+    slot: 15
+    server: minigames
+    lore:
+      - "<gray>Quick rounds, new games often."
+      - ""
+      - "<white>%count% <gray>playing"
+      - "<green>Click to join"
+  ffa:
+    name: "<red><bold>Free For All"
+    material: IRON_SWORD
+    slot: 17
+    server: ffa
+    lore:
+      - "<gray>Jump into the open arena."
+      - ""
+      - "<white>%count% <gray>playing"
+      - "<green>Click to join"
+  aim:
+    name: "<light_purple><bold>Aim Trainer"
+    material: TARGET
+    slot: 21
+    server: aim
+    lore:
+      - "<gray>Warm up your aim and movement."
+      - ""
+      - "<white>%count% <gray>playing"
+      - "<green>Click to join"
+  parkour:
+    name: "<yellow><bold>Parkour"
+    material: FEATHER
+    slot: 23
+    server: parkour
+    lore:
+      - "<gray>Run the course and beat your time."
+      - ""
+      - "<white>%count% <gray>playing"
+      - "<green>Click to join"
+
+# NEXUS SINGLE-SERVER profile: all destinations are worlds on this Paper server.
+
+# Fully automatic single-server hub bootstrap. Missing hub worlds are created on startup.
+single-server:
+  enabled: true
+  hub-worlds: [world, practice_lobby, bedwars_lobby, minigames_lobby]
+  destinations:
+    main-lobby: {world: world, x: 0.5, y: 100.0, z: 0.5}
+    practice-lobby: {world: practice_lobby}
+    bedwars-lobby: {world: bedwars_lobby}
+    minigames-lobby: {world: minigames_lobby}
+    practice: {world: practice_lobby}
+    bedwars: {world: bedwars_lobby}
+    minigames: {world: minigames_lobby}
+    practice-arena: {world: nexus_practice_aether_ring, x: 32.5, y: 69.1, z: 32.5}
+    ffa: {world: nexus_ffa_colosseum}
+  automation:
+    enabled: true
+    build-basic-plaza: true
+    plaza-radius: 8
+    floor-material: SMOOTH_QUARTZ
+    trim-material: POLISHED_ANDESITE
+    spawns:
+      practice_lobby: {x: 0.5, y: 0, z: 0.5}
+      bedwars_lobby: {x: 0.5, y: 0, z: 0.5}
+      minigames_lobby: {x: 0.5, y: 0, z: 0.5}
+    npcs:
+      world:
+        practice: {action: "route:practice-lobby", name: "<aqua><bold>PRACTICE", x: -3.0, y: 0.0, z: 3.0, yaw: 0}
+        bedwars: {action: "route:bedwars-lobby", name: "<red><bold>BEDWARS", x: 0.0, y: 0.0, z: 3.0, yaw: 0}
+        minigames: {action: "route:minigames-lobby", name: "<green><bold>MINIGAMES", x: 3.0, y: 0.0, z: 3.0, yaw: 0}
+      practice_lobby:
+        unranked: {menu: practice-kits, name: "<green><bold>UNRANKED QUEUE", x: -3.0, y: 0.0, z: 2.0}
+        ranked: {menu: ranked-kits, name: "<gold><bold>RANKED QUEUE", x: 0.0, y: 0.0, z: 2.0}
+        ffa: {menu: ffa, name: "<red><bold>FFA", x: 3.0, y: 0.0, z: 2.0}
+      bedwars_lobby:
+        queue: {menu: bedwars, name: "<red><bold>BEDWARS QUEUE", x: 0.0, y: 0.0, z: 2.0}
+      minigames_lobby:
+        queue: {menu: minigames, name: "<green><bold>MINIGAMES QUEUE", x: 0.0, y: 0.0, z: 2.0}

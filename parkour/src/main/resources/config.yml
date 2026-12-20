@@ -1,0 +1,8 @@
+single-server-mode: true
+# Generate from the map: python3 maps/tools/make_configs.py --origin X Y Z --world world
+lobby-server: lobby
+void-y: 0
+checkpoint-radius: 2.5     # horizontal distance that counts as reaching a checkpoint / the finish
+start: ""                  # "world,x,y,z,yaw,pitch"
+checkpoints: []            # list of the same format, in order
+finish: ""

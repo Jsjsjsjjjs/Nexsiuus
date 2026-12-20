@@ -1,0 +1,14 @@
+name: NexusBedwars
+version: 2.0.0
+main: dev.nexus.bedwars.Bedwars
+api-version: '1.21'
+description: One-arena-per-server Bedwars with world reset
+commands:
+  bwstart:
+    description: Force start the game
+    permission: bedwars.admin
+  bwjoin:
+    description: Join the BedWars match (single-server mode)
+permissions:
+  bedwars.admin:
+    default: op

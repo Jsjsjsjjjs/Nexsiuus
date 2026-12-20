@@ -1,0 +1,25 @@
+name: NexusPractice
+version: 2.0.0
+main: dev.nexus.practice.Practice
+api-version: '1.21'
+description: Kit duels with unranked and ranked (Elo, MySQL) queues
+# Paper downloads this at startup, so the MySQL driver does not need to be shaded.
+libraries:
+  - com.mysql:mysql-connector-j:9.2.0
+commands:
+  queue:
+    description: Queue for an unranked duel
+    aliases: [q]
+  ranked:
+    description: Ranked queue, stats and ladder
+  leave:
+    description: Leave the queue
+  duel:
+    description: Challenge a player
+  accept:
+    description: Accept a duel challenge
+  pvp:
+    description: Admin setup (setlobby, arena, reload)
+permissions:
+  pvp.admin:
+    default: op

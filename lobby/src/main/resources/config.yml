@@ -1,0 +1,119 @@
+# NEXUS single-Paper lobby configuration. Worlds must already be imported/loaded.
+spawn:
+  world: world
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+void-y: 0
+
+join:
+  title: "<gradient:#ff7a3d:#ffd43b><bold>NEXUS</bold></gradient>"
+  subtitle: "<gray>Practice · BedWars · Minigames · FFA"
+  message: "<gray>Welcome, <white>%player%<gray>. Use your compass or right-click a guide NPC."
+
+scoreboard:
+  title: "<gradient:#ff7a3d:#ffd43b><bold>NEXUS</bold></gradient>"
+  lines:
+    - "<dark_gray>play.example.net"
+    - ""
+    - "<white>Player: <aqua>%player%"
+    - "<white>Online: <green>%total%"
+    - ""
+    - "<yellow>Right-click an NPC"
+
+menu:
+  default: main
+
+
+# Fully automatic single-server hub bootstrap. Missing hub worlds are created on startup.
+single-server:
+  enabled: true
+  hub-worlds: [world, practice_lobby, bedwars_lobby, minigames_lobby]
+  destinations:
+    main-lobby: {world: world, x: 0.5, y: 100.0, z: 0.5}
+    practice-lobby: {world: practice_lobby}
+    bedwars-lobby: {world: bedwars_lobby}
+    minigames-lobby: {world: minigames_lobby}
+    practice: {world: practice_lobby}
+    bedwars: {world: bedwars_lobby}
+    minigames: {world: minigames_lobby}
+    practice-arena: {world: nexus_practice_aether_ring, x: 32.5, y: 69.1, z: 32.5}
+    ffa: {world: nexus_ffa_colosseum}
+  automation:
+    enabled: true
+    build-basic-plaza: true
+    plaza-radius: 8
+    floor-material: SMOOTH_QUARTZ
+    trim-material: POLISHED_ANDESITE
+    spawns:
+      practice_lobby: {x: 0.5, y: 0, z: 0.5}
+      bedwars_lobby: {x: 0.5, y: 0, z: 0.5}
+      minigames_lobby: {x: 0.5, y: 0, z: 0.5}
+    npcs:
+      world:
+        practice: {action: "route:practice-lobby", name: "<aqua><bold>PRACTICE", x: -5.0, y: 0.0, z: 3.0, yaw: 0}
+        bedwars: {action: "route:bedwars-lobby", name: "<red><bold>BEDWARS", x: -2.5, y: 0.0, z: 3.0, yaw: 0}
+        minigames: {action: "route:minigames-lobby", name: "<green><bold>MINIGAMES", x: 0.0, y: 0.0, z: 3.0, yaw: 0}
+        ffa: {action: "command:ffa join", name: "<dark_red><bold>FFA", x: 2.5, y: 0.0, z: 3.0, yaw: 0}
+        parkour: {action: "command:parkour join", name: "<yellow><bold>PARKOUR", x: 5.0, y: 0.0, z: 3.0, yaw: 0}
+        aim: {action: "command:aim", name: "<light_purple><bold>AIM TRAINER", x: 7.5, y: 0.0, z: 3.0, yaw: 0}
+      practice_lobby:
+        unranked: {menu: practice-kits, name: "<green><bold>UNRANKED QUEUE", x: -3.0, y: 0.0, z: 2.0}
+        ranked: {menu: ranked-kits, name: "<gold><bold>RANKED QUEUE", x: 0.0, y: 0.0, z: 2.0}
+        ffa: {menu: ffa, name: "<red><bold>FFA", x: 3.0, y: 0.0, z: 2.0}
+      bedwars_lobby:
+        queue: {menu: bedwars, name: "<red><bold>BEDWARS QUEUE", x: 0.0, y: 0.0, z: 2.0}
+      minigames_lobby:
+        queue: {menu: minigames, name: "<green><bold>MINIGAMES QUEUE", x: 0.0, y: 0.0, z: 2.0}
+
+# Menus used by the compass and configured guide NPCs.
+menus:
+  main:
+    title: "<gradient:#ff7a3d:#ffd43b><bold>NEXUS GAME SELECTOR</bold></gradient>"
+    npc-name: "<gold><bold>GAME SELECTOR"
+    size: 27
+    fill: true
+    items:
+      practice: {slot: 10, material: DIAMOND_SWORD, name: "<aqua><bold>Practice", lore: ["<gray>Ranked and unranked duels"], action: "route:practice-lobby"}
+      bedwars: {slot: 12, material: RED_BED, name: "<red><bold>BedWars", lore: ["<gray>Join the BedWars lobby"], action: "route:bedwars-lobby"}
+      minigames: {slot: 14, material: SNOWBALL, name: "<green><bold>Minigames", lore: ["<gray>Spleef and TNT Run"], action: "route:minigames-lobby"}
+      ffa: {slot: 16, material: IRON_SWORD, name: "<dark_red><bold>FFA", lore: ["<gray>Enter free-for-all"], action: "command:ffa join"}
+      parkour: {slot: 21, material: FEATHER, name: "<yellow><bold>Parkour", lore: ["<gray>Checkpoint course"], action: "command:parkour join"}
+      aim: {slot: 23, material: TARGET, name: "<light_purple><bold>Aim Trainer", lore: ["<gray>Train your aim"], action: "command:aim"}
+  practice-kits:
+    title: "<dark_gray>Practice — Unranked"
+    npc-name: "<green><bold>UNRANKED QUEUE"
+    size: 27
+    fill: true
+    items:
+      queue: {slot: 13, material: DIAMOND_SWORD, name: "<green><bold>Choose a Kit", lore: ["<gray>Open the Practice kit selector"], action: "command:queue"}
+  ranked-kits:
+    title: "<dark_gray>Practice — Ranked"
+    npc-name: "<gold><bold>RANKED QUEUE"
+    size: 27
+    fill: true
+    items:
+      queue: {slot: 13, material: GOLDEN_SWORD, name: "<gold><bold>Choose a Ranked Kit", lore: ["<gray>Open ranked kit selector"], action: "command:ranked"}
+  ffa:
+    title: "<dark_red>Free For All"
+    npc-name: "<red><bold>FFA"
+    size: 27
+    fill: true
+    items:
+      join: {slot: 13, material: IRON_AXE, name: "<red><bold>Enter FFA", lore: ["<gray>Join the active FFA arena"], action: "command:ffa join"}
+  bedwars:
+    title: "<dark_red>BedWars"
+    npc-name: "<red><bold>BEDWARS QUEUE"
+    size: 27
+    fill: true
+    items:
+      join: {slot: 13, material: RED_BED, name: "<red><bold>Join BedWars", lore: ["<gray>Join the configured match"], action: "command:bwjoin"}
+  minigames:
+    title: "<dark_green>Minigames"
+    npc-name: "<green><bold>MINIGAMES QUEUE"
+    size: 27
+    fill: true
+    items:
+      join: {slot: 13, material: SNOWBALL, name: "<green><bold>Join Minigame", lore: ["<gray>Join the configured game"], action: "command:mgjoin"}

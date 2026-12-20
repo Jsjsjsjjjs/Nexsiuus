@@ -1,0 +1,8 @@
+# The maps directory must exist beside the backend server's plugins directory.
+manifest: maps/manifest.yml
+# All schematics are pasted with their minimum corner at this coordinate.
+paste-origin: {x: 0, y: 64, z: 0}
+# Newly created worlds use NORMAL environment. Existing worlds are never overwritten.
+environment: NORMAL
+# Importing a schematic is a synchronous WorldEdit operation and may briefly pause the server.
+# Import one map at a time during maintenance, not during peak traffic.

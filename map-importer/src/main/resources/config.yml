@@ -1,0 +1,20 @@
+# The maps directory must exist beside the backend server's plugins directory.
+manifest: maps/manifest.yml
+# All schematics are pasted with their minimum corner at this coordinate.
+paste-origin: {x: 0, y: 64, z: 0}
+# Newly created worlds use NORMAL environment. Replacement requires explicit --replace and creates a ZIP backup first.
+environment: NORMAL
+# Importing a schematic is a synchronous WorldEdit operation and may briefly pause the server.
+# Import one map at a time during maintenance, not during peak traffic.
+
+# Applied to every enabled map world in maps/manifest.yml, including worlds loaded on startup.
+# Block protection is event-based; there is no vanilla gamerule that disables player block breaking.
+map-world:
+  protect-blocks: true
+  gamerules:
+    do-daylight-cycle: false
+    do-weather-cycle: false
+    do-mob-spawning: false
+    mob-griefing: false
+    do-fire-tick: false
+    tnt-explodes: true

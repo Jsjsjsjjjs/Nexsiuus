@@ -1,0 +1,14 @@
+# Target wall is placed in front of each booth. Players are frozen in place while training
+# (they can still look around). Targets are only visible to the player training.
+arena:
+  distance: 12   # blocks from the booth to the target wall
+  width: 8       # wall width in blocks
+  height: 5      # wall height in blocks
+# Add with /aim booth add while standing where the player should stand, facing the wall.
+booths: []
+modes:
+  gridshot:  {duration: 30, size: 0.9}
+  flick:     {duration: 30, size: 0.6, spread: 0.9}
+  microshot: {duration: 30, size: 0.25, spread: 0.6}
+  tracking:  {duration: 20, size: 0.9, speed: 1.0}
+  reaction:  {size: 1.0}

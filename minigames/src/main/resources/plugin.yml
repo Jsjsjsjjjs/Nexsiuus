@@ -1,0 +1,14 @@
+name: NexusMinigames
+version: 2.0.0
+main: dev.nexus.minigames.Minigames
+api-version: '1.21'
+description: Spleef and TNT Run
+commands:
+  mgstart:
+    description: Force start the game
+    permission: minigames.admin
+  mgjoin:
+    description: Join the minigame match (single-server mode)
+permissions:
+  minigames.admin:
+    default: op

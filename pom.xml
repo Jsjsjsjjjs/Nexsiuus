@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.nexus</groupId>
+  <artifactId>nexus-network</artifactId>
+  <version>2.0.0</version>
+  <packaging>pom</packaging>
+  <!-- Default reactor is the single-Paper-server edition. -->
+  <modules>
+    <module>lobby</module>
+    <module>practice</module>
+    <module>bedwars</module>
+    <module>minigames</module>
+    <module>aim-trainer</module>
+    <module>ffa</module>
+    <module>parkour</module>
+    <module>map-importer</module>
+  </modules>
+  <profiles>
+    <!-- Optional legacy multi-server build: mvn -Pmulti-server clean verify -->
+    <profile>
+      <id>multi-server</id>
+      <modules><module>proxy</module></modules>
+    </profile>
+  </profiles>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Set to the exact Paper version you run. -->
+    <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
+  </properties>
+  <repositories>
+    <repository>
+      <id>papermc</id>
+      <url>https://repo.papermc.io/repository/maven-public/</url>
+    </repository>
+  </repositories>
+  <!-- Pin a modern compiler plugin explicitly: Maven's super-POM default is too old
+       to honour Java 21 reliably on current JDKs. The version is a build-tool pin,
+       not a Paper/API upgrade. -->
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+          <configuration>
+            <release>${maven.compiler.release}</release>
+            <encoding>${project.build.sourceEncoding}</encoding>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+          <configuration><encoding>${project.build.sourceEncoding}</encoding></configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

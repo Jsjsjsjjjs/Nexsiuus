@@ -1,0 +1,36 @@
+# One game per server instance. The template world is copied to "mg-game" on every start,
+# so broken floors reset themselves. The server shuts down after each game (use auto-restart).
+game: spleef               # spleef | tntrun
+template-world: nexus_minigame_frostbite
+game-world: mg-game          # Set a unique value on each backend instance.
+lobby-server: lobby        # server name in your Velocity/BungeeCord config
+ip: play.blockrift.net
+min-players: 2
+max-players: 16
+countdown: 15
+void-y: 40                 # fall below this Y = eliminated
+
+# Floor blocks players break (spleef) or that crumble under them (tntrun).
+# Spleef: [SNOW_BLOCK]   TNT Run: [SAND, GRAVEL] with TNT one block below the floor.
+floor-blocks: [SNOW_BLOCK]
+
+# x,y,z[,yaw,pitch] in the template world
+waiting-spawn: "0.5,100,0.5,0,0"
+spawns:
+  - "10.5,65,0.5,90,0"
+  - "-9.5,65,0.5,-90,0"
+  - "0.5,65,10.5,180,0"
+  - "0.5,65,-9.5,0,0"
+
+# Optional live match registry integration. Leave url/key empty to disable.
+map-name: unassigned
+mode: spleef
+match-api:
+  url: ""
+  key: "" # Set the same NEXUS_MATCH_API_KEY used by the website.
+  backend: "" # Unique proxy backend name, e.g. minigames-solo-1
+  match-id: "" # Stable unique ID for this single-match backend, e.g. minigames-solo-1-match
+
+# Single-server mode: players opt in with /mgjoin.
+single-server-mode: true
+local-lobby-world: world

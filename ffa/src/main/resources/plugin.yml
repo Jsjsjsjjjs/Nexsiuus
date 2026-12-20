@@ -1,0 +1,11 @@
+name: NexusFFA
+version: 2.0.0
+main: dev.nexus.ffa.Ffa
+api-version: '1.21'
+description: Free-for-all arena with instant respawn, kill streaks and persistent stats
+commands:
+  ffa:
+    description: FFA stats, map selection and admin setup
+permissions:
+  ffa.admin:
+    default: op

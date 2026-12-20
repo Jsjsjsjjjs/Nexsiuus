@@ -1,0 +1,12 @@
+name: NexusParkour
+version: 2.0.0
+main: dev.nexus.parkour.Parkour
+api-version: '1.21'
+description: Checkpoint parkour with timer, best times and ladder
+commands:
+  parkour:
+    description: Parkour commands and admin setup
+    aliases: [pk]
+permissions:
+  parkour.admin:
+    default: op

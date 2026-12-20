@@ -1,0 +1,45 @@
+# Generate spawns from the FFA schematics: python3 maps/tools/make_configs.py --origin X Y Z --world world
+# Imported FFA world names. The first loaded world is used until active-world is set.
+# /ffa maps lists availability; /ffa map <world> selects; /ffa rotate selects the next loaded map.
+single-server-mode: true
+# Prefer verified FFA entries published by NexusMapImporter; config list is a backward-compatible fallback.
+use-runtime-registry: true
+runtime-registry: maps/generated/runtime-map-registry.yml
+maps:
+  - nexus_ffa_colosseum
+  - nexus_ffa_ashen_kingdom
+  - nexus_ffa_voidlands
+  - nexus_ffa_neon_district
+  - nexus_ffa_desert_outpost
+  - nexus_ffa_frostfall
+  - nexus_ffa_netherforge
+  - nexus_ffa_sakura_garden
+active-world: nexus_ffa_colosseum
+rotation-seconds: 0 # 0 disables automatic rotation; otherwise rotate every N seconds
+void-y: 0
+protection-seconds: 3     # spawn protection (ends early if you attack)
+kill-heal: 8              # health points restored per kill (2 = one heart)
+combat-seconds: 10        # leaving this soon after a hit counts as a death for you and a kill for them
+kit:
+  items: [IRON_SWORD, BOW, "ARROW:16", "GOLDEN_APPLE:2", "COOKED_BEEF:16"]
+  armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
+# "world,x,y,z,yaw,pitch" - add in game with /ffa addspawn
+spawns: []
+# Add safe player spawn points in each map with /ffa addspawn while standing at the desired location.
+# Existing entries are filtered by active-world, so one list can hold points from every map.
+
+# Player-selectable FFA rulesets. Players using different modes cannot damage one another.
+default-mode: sword
+modes:
+  sword:
+    kit:
+      items: [IRON_SWORD, BOW, "ARROW:16", "GOLDEN_APPLE:2", "COOKED_BEEF:16"]
+      armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
+  uhc:
+    kit:
+      items: [DIAMOND_SWORD, BOW, "ARROW:32", "GOLDEN_APPLE:6", "COOKED_BEEF:32", WATER_BUCKET]
+      armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
+  mace:
+    kit:
+      items: [MACE, WIND_CHARGE, "GOLDEN_APPLE:2", "COOKED_BEEF:16"]
+      armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
