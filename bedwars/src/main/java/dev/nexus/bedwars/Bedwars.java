@@ -951,7 +951,12 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         p.getInventory().removeItem(new ItemStack(s.cost(), s.price()));
         if (s.armor() != null) {
             if (arenaRuntime != null) arenaRuntime.setArmorTier(p.getUniqueId(), s.armor());
-            gameplayState.setArmorTier(p.getUniqueId(), s.armor());
+            gameplayState.setArmorTier(p.getUniqueId(), switch (s.armor()) {
+                case "CHAINMAIL" -> 1;
+                case "IRON" -> 2;
+                case "DIAMOND" -> 3;
+                default -> throw new IllegalArgumentException("Unknown armor tier: " + s.armor());
+            });
             p.getInventory().setLeggings(new ItemStack(Material.valueOf(s.armor() + "_LEGGINGS")));
             p.getInventory().setBoots(new ItemStack(Material.valueOf(s.armor() + "_BOOTS")));
         } else {
