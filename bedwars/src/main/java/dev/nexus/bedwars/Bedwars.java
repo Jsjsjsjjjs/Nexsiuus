@@ -1010,7 +1010,10 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         if (o == null) return;
         for (int i = 0; i < 15; i++) {
             String entry = "\u00a7" + Integer.toHexString(i) + "\u00a7r";
-            if (i >= lines.size()) { sb.resetScores(entry); continue; }
+            if (i >= lines.size()) {
+                o.getScore(entry).resetScore();
+                continue;
+            }
             org.bukkit.scoreboard.Team t = sb.getTeam("l" + i);
             if (t == null) { t = sb.registerNewTeam("l" + i); t.addEntry(entry); }
             t.prefix(MM.deserialize(lines.get(i)));

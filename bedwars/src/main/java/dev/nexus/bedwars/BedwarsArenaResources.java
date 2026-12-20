@@ -64,7 +64,8 @@ final class BedwarsArenaResources implements BedwarsArenaResourceOwner {
         if (task != null) scheduledTasks.add(task);
     }
 
-    void close() {
+    @Override
+    public void close() {
         cancelCountdown();
         for (BukkitTask task : Set.copyOf(scheduledTasks)) task.cancel();
         scheduledTasks.clear();
