@@ -158,3 +158,7 @@ by the plugin. Regression coverage verifies the ordering and tracked-block path.
 ## Pass 71 — BedWars team-state authority (2026-12-20)
 
 The live BedWars adapter no longer keeps duplicate mutable team alive/bed/active state. It reads team snapshots from the session-owned `BedwarsMatchController`; elimination and bed destruction mutate only that authoritative state. Generator activation, respawn eligibility, win checks, bed notifications, and scoreboard status now derive from the controller. All 30 Python regression scripts pass. Maven and live Paper validation were not run. This does not yet provide simultaneous live multi-arena BedWars; global match phase/countdown fields and single-active-session wiring remain.
+
+## Pass 72 — map verifier schema compatibility
+
+Fixed `maps/tools/verify_maps.py` to recognize the current FFA metadata schema, which intentionally has no legacy `type` key. FFA spawn candidates flagged for operator verification are explicitly deferred by the static verifier; all other supported map types continue through coordinate checks. `validate_manifest.py` passes for 15 unique maps, and `verify_maps.py` completes with zero static failures. Live FFA spawn verification remains outstanding. See `docs/PASS_72_CHANGELOG.md`.
