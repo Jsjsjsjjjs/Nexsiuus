@@ -1,0 +1,4 @@
+name: NexusProxy
+main: dev.nexus.proxy.NexusProxy
+version: 2.0.0
+author: NEXUS

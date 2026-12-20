@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920">
+<defs><style>
+.bg{fill:#101722}.zone{stroke:#d4e0ed;stroke-width:3;rx:22}.title{font:700 30px sans-serif;fill:#f5f8fc}.label{font:700 22px sans-serif;fill:#fff}.small{font:17px sans-serif;fill:#d5dfeb}.tiny{font:14px sans-serif;fill:#d5dfeb}.path{stroke:#d5dfeb;stroke-width:9;stroke-linecap:round;stroke-dasharray:4 17;fill:none;opacity:.7}.npc{fill:#f7c65c;stroke:#6d4b12;stroke-width:3}.spawn{fill:#fff;stroke:#1a2635;stroke-width:3}.box{fill:#182434;stroke:#8294a9;stroke-width:2;rx:12}
+</style></defs>
+<rect class="bg" width="1400" height="920"/>
+<text x="700" y="58" text-anchor="middle" class="title">NEXUS NETWORK — SINGLE-SERVER WORLD LAYOUT</text>
+<text x="700" y="88" text-anchor="middle" class="small">Conceptual build blueprint • one Paper server • separate loaded worlds • not a Minecraft schematic</text>
+<!-- Main hub -->
+<rect x="440" y="130" width="520" height="300" class="zone" fill="#24415a"/>
+<text x="700" y="176" text-anchor="middle" class="label">MAIN LOBBY — world</text>
+<circle cx="700" cy="280" r="38" class="spawn"/><text x="700" y="287" text-anchor="middle" font-size="16" fill="#182434" font-weight="700">SPAWN</text>
+<g><circle cx="550" cy="245" r="17" class="npc"/><text x="550" y="215" text-anchor="middle" class="small">Practice NPC</text><circle cx="700" cy="215" r="17" class="npc"/><text x="700" y="195" text-anchor="middle" class="small">BedWars NPC</text><circle cx="850" cy="245" r="17" class="npc"/><text x="850" y="215" text-anchor="middle" class="small">Minigames NPC</text></g>
+<text x="700" y="355" text-anchor="middle" class="small">Compass hotbar selector opens the same main menu</text>
+<text x="700" y="385" text-anchor="middle" class="tiny">Decorative central plaza • paths to three themed wings</text>
+<!-- paths -->
+<path d="M550 262 L340 490 L250 550" class="path"/><path d="M700 235 L700 500 L700 550" class="path"/><path d="M850 262 L1060 490 L1150 550" class="path"/>
+<!-- sub hubs -->
+<rect x="55" y="550" width="380" height="270" class="zone" fill="#21463f"/>
+<text x="245" y="595" text-anchor="middle" class="label">PRACTICE LOBBY</text><text x="245" y="626" text-anchor="middle" class="small">world: practice_lobby</text>
+<circle cx="120" cy="700" r="17" class="npc"/><text x="120" y="670" text-anchor="middle" class="small">Unranked</text>
+<circle cx="245" cy="700" r="17" class="npc"/><text x="245" y="670" text-anchor="middle" class="small">Ranked</text>
+<circle cx="370" cy="700" r="17" class="npc"/><text x="370" y="670" text-anchor="middle" class="small">FFA</text>
+<text x="245" y="760" text-anchor="middle" class="tiny">NPCs open kit / queue GUI menus</text>
+<rect x="510" y="550" width="380" height="270" class="zone" fill="#49333a"/>
+<text x="700" y="595" text-anchor="middle" class="label">BEDWARS LOBBY</text><text x="700" y="626" text-anchor="middle" class="small">world: bedwars_lobby</text>
+<circle cx="700" cy="700" r="17" class="npc"/><text x="700" y="670" text-anchor="middle" class="small">BedWars Queue NPC</text>
+<text x="700" y="760" text-anchor="middle" class="tiny">Queue button joins configured BedWars match</text>
+<rect x="965" y="550" width="380" height="270" class="zone" fill="#3a3657"/>
+<text x="1155" y="595" text-anchor="middle" class="label">MINIGAMES LOBBY</text><text x="1155" y="626" text-anchor="middle" class="small">world: minigames_lobby</text>
+<circle cx="1060" cy="700" r="17" class="npc"/><text x="1060" y="670" text-anchor="middle" class="small">Spleef Queue</text>
+<circle cx="1250" cy="700" r="17" class="npc"/><text x="1250" y="670" text-anchor="middle" class="small">TNT Run Queue</text>
+<text x="1155" y="760" text-anchor="middle" class="tiny">Select the configured minigame and join</text>
+<rect x="455" y="845" width="490" height="52" class="box"/><text x="700" y="878" text-anchor="middle" class="small">Game worlds: practice arenas • FFA maps • bw-game • mg-game</text>
+</svg>

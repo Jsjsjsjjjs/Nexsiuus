@@ -1,0 +1,5 @@
+# Paste under "arenas:" in plugins/NexusPractice/config.yml
+arenas:
+  aether_1:
+    "1": "world,15.5,69.1,32.5,-90,0"
+    "2": "world,49.5,69.1,32.5,90,0"

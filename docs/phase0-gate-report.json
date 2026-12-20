@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-19T13:35:50.608392+00:00",
+  "project": "NEXUS",
+  "phase": 0,
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.13.5"
+  },
+  "checks": [
+    {
+      "name": "Java executable",
+      "status": "PASS",
+      "detail": "/usr/bin/java"
+    },
+    {
+      "name": "Java runtime",
+      "status": "PASS",
+      "detail": "openjdk version \"21.0.12.1\" 2026-08-18\nOpenJDK Runtime Environment (build 21.0.12.1+1-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-deb13u1-Debian, mixed mode, sharing)"
+    },
+    {
+      "name": "Maven executable",
+      "status": "BLOCK",
+      "detail": "Maven 3.9+ is required; no mvn executable found"
+    },
+    {
+      "name": "Maven reactor clean verify",
+      "status": "BLOCK",
+      "detail": "Not run: Maven executable unavailable; no build success is inferred"
+    },
+    {
+      "name": "Reactor module inventory",
+      "status": "PASS",
+      "detail": "proxy, lobby, practice, bedwars, minigames, aim-trainer, ffa, parkour, map-importer"
+    },
+    {
+      "name": "All modules inherit root parent",
+      "status": "PASS",
+      "detail": "All nine modules reference dev.nexus:nexus-network:2.0.0"
+    },
+    {
+      "name": "Phase 0 structural audit",
+      "status": "PASS",
+      "detail": "PASS root reactor modules: 9 modules; all module POMs present\nPASS Java release pin: maven.compiler.release=21\nPASS modern compiler plugin explicitly pinned: maven-compiler-plugin 3.13.0 configured for Java 21\nPASS proxy POM: valid XML\nPASS proxy entrypoint: dev.nexus.proxy.NexusProxy -> present\nPASS lobby POM: valid XML\nPASS lobby entrypoint: dev.nexus.lobby.LobbyCore -> present\nPASS practice POM: valid XML\nPASS practice entrypoint: dev.nexus.practice.Practice -> present\nPASS bedwars POM: valid XML\nPASS bedwars entrypoint: dev.nexus.bedwars.Bedwars -> present\nPASS minigames POM: valid XML\nPASS minigames entrypoint: dev.nexus.minigames.Minigames -> present\nPASS aim-trainer POM: valid XML\nPASS aim-trainer entrypoint: dev.nexus.aim.AimTrainer -> present\nPASS ffa POM: valid XML\nPASS ffa entrypoint: dev.nexus.ffa.Ffa -> present\nPASS parkour POM: valid XML\nPASS parkour entrypoint: dev.nexus.parkour.Parkour -> present\nPASS map-importer POM: valid XML\nPASS map-importer entrypoint: dev.nexus.maps.NexusMapImporter -> present\nPASS BungeeCord proxy baseline: BungeeCord dependency retained; no Velocity migration\nPASS example/config secret hygiene: no obvious literal secret assignment found\n\nPhase 0 structural audit: 23/23 passed.\nThis audit is not a Maven build, dependency-resolution test, or live server test."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "blocked": 2,
+    "phase0_exit_gate": "PARTIAL"
+  },
+  "limitations": [
+    "A structural audit is not live Paper/BungeeCord regression testing.",
+    "External dependency resolution must succeed on a network-enabled build host.",
+    "A passing Maven build does not replace in-game map import and proxy transfer tests."
+  ]
+}

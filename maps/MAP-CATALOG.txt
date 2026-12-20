@@ -1,0 +1,23 @@
+NEXUS MAP CATALOG
+=================
+Aether Ring           Practice Duel    65x20x65
+Astral Divide         BedWars Solo     161x54x161
+Orbit 8               BedWars Doubles  181x54x181
+Event Horizon         BedWars Quads    161x54x161
+Skyline Circuit       Parkour          101x55x61
+Frostbite             Spleef           101x32x101
+Fusefall              TNT Run          101x50x101
+
+Format: Sponge Schematic v2 (.schem)
+Import: WorldEdit //schem load <name> then //paste -a
+
+NEXUS FFA MAP PACK (8)
+======================
+Colosseum          FFA   121x52x121  ffa_colosseum.schem
+Ashen Kingdom      FFA   121x52x121  ffa_ashen_kingdom.schem
+Voidlands          FFA   121x58x121  ffa_voidlands.schem
+Neon District      FFA   121x52x121  ffa_neon_district.schem
+Desert Outpost     FFA   121x52x121  ffa_desert_outpost.schem
+Frostfall          FFA   121x52x121  ffa_frostfall.schem
+Netherforge        FFA   121x52x121  ffa_netherforge.schem
+Sakura Garden      FFA   121x52x121  ffa_sakura_garden.schem

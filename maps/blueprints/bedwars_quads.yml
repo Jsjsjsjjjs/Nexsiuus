@@ -1,0 +1,11 @@
+id: bedwars_quads
+name: "Event Horizon"
+mode: bedwars_quads
+radius: 221
+teams: 4
+palette: [end_stone, purple_concrete, white_wool, emerald_block]
+layout:
+  - 4 large team islands in cardinal directions
+  - central emerald island
+  - long radial bridges and wide mid routes
+  - extra space for four-player team defense

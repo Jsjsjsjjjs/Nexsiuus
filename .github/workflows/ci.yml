@@ -1,0 +1,176 @@
+name: NEXUS continuous integration
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    name: Validate and build NEXUS single-server edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install validation dependencies
+        run: python -m pip install --disable-pip-version-check PyYAML
+
+      - name: Validate map manifest and map metadata
+        run: |
+          python maps/tools/validate_manifest.py
+          python maps/tools/verify_maps.py
+          python maps/tools/compile_registry.py --check
+
+      - name: Validate Phase 0 structure
+        run: python scripts/validate_phase0.py
+
+      - name: Run NEXUS static phase acceptance preflight
+        run: python installer/acceptance.py
+
+      - name: Validate single-server deployment profile
+        run: python scripts/validate_single_server.py
+
+      - name: Test selectable and isolated FFA modes
+        run: python scripts/test_ffa_modes.py
+
+      - name: Validate lobby routing configuration
+        run: python scripts/validate_lobby_config.py
+
+      - name: Test LobbyCore spawn and world safety
+        run: python scripts/test_lobby_core_safety.py
+
+      - name: Test imported map gamerules and block protection
+        run: python scripts/test_map_world_protection.py
+
+      - name: Validate metadata-driven importer spawn integration
+        run: python scripts/validate_map_spawn_metadata.py
+
+      - name: Validate FFA map metadata spawn integration
+        run: python scripts/test_ffa_metadata_spawns.py
+
+      - name: Validate safe map replacement workflow
+        run: python scripts/validate_map_replacement.py
+
+      - name: Validate runtime map registry integration
+        run: python scripts/validate_runtime_map_registry.py
+
+      - name: Validate BedWars and Minigames map registry integration
+        run: python scripts/validate_game_map_registry.py
+
+      - name: Validate match heartbeat payload safety and lifecycle timestamps
+        run: python scripts/validate_match_heartbeat.py
+
+      - name: Compile and test BedWars and Minigames session registry foundations
+        run: python scripts/test_match_session_registry.py
+
+      - name: Audit single-server multi-match isolation claims
+        run: |
+          python -m unittest discover -s scripts -p 'test_single_server_match_isolation_audit.py' -v
+          python scripts/audit_single_server_match_isolation.py --json docs/SINGLE_SERVER_MATCH_ISOLATION_AUDIT.json
+
+      - name: Validate isolated match backend provisioning tool
+        run: python -m py_compile scripts/provision_match_backend.py
+
+      - name: Test backend registry validation
+        run: python scripts/test_backend_registry.py
+
+      - name: Test backend fleet selection and registry safety
+        run: python scripts/test_backend_fleet.py
+
+      - name: Test external plugin compatibility audit
+        run: |
+          python -m unittest discover -s scripts -p 'test_external_plugin_audit.py' -v
+          
+      - name: Validate backend fleet manager syntax
+        run: python -m py_compile scripts/backend_fleet.py scripts/test_backend_fleet.py
+
+      - name: Validate Python, Node and shell sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m compileall -q scripts maps/tools installer
+          node --check website/server.js
+          node --check website/public/app.js
+          bash -n installer/install.sh installer/validate.sh
+
+      - name: Validate YAML and Maven project descriptors
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          import yaml
+          for path in Path('.').rglob('*.yml'):
+              if any(part in {'.git', 'target'} for part in path.parts):
+                  continue
+              with path.open(encoding='utf-8') as stream:
+                  yaml.safe_load(stream)
+          for path in Path('.').rglob('pom.xml'):
+              ET.parse(path)
+          print('All repository YAML and Maven POM XML files parsed successfully.')
+          PY
+
+      - name: Build and test default single-server Maven reactor
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+
+      - name: Test BedWars final-elimination respawn eligibility
+        run: python scripts/test_bedwars_respawn_contract.py
+
+      - name: Compile and test isolated BedWars and Minigames gameplay state models
+        run: python scripts/test_match_state_models.py
+
+      - name: Stage complete plugin bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/NEXUS-plugin-bundle"
+          mkdir -p "$out/plugins" "$out/maps" "$out/configs" "$out/docs"
+          for module in lobby practice bedwars minigames aim-trainer ffa parkour map-importer; do
+            jar="$(find "$module/target" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' | sort | head -n1)"
+            test -n "$jar" || { echo "Missing built JAR for $module" >&2; exit 1; }
+            cp "$jar" "$out/plugins/"
+          done
+          cp -R maps/. "$out/maps/"
+          cp -R single-server/configs/. "$out/configs/"
+          cp docs/SINGLE_SERVER_IMPLEMENTATION.md docs/IMPLEMENTATION_STATUS.md "$out/docs/"
+          printf 'Edition: single Paper server\nCommit: %s\n' "$GITHUB_SHA" > "$out/BUILD-INFO.txt"
+          printf 'Java: 21\nBuild: mvn clean verify\n' >> "$out/BUILD-INFO.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr NEXUS-plugin-bundle.zip NEXUS-plugin-bundle
+
+      - name: Upload verified build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-single-server-bundle-${{ github.sha }}
+          path: ${{ runner.temp }}/NEXUS-plugin-bundle.zip
+          if-no-files-found: error
+          retention-days: 14
+

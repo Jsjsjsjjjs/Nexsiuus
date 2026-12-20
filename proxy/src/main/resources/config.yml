@@ -1,0 +1,60 @@
+# Server names must also exist in BungeeCord's own config.yml.
+lobby: lobby
+servers:
+  lobby:
+    display: Lobby
+    max-players: 200
+  # Legacy names retained for the current lobby selector.
+  practice:
+    display: Practice (default)
+    max-players: 80
+  bedwars:
+    display: BedWars (default Solo)
+    max-players: 40
+  minigames:
+    display: Minigames (default Spleef)
+    max-players: 32
+  practice-1:
+    display: Practice 1
+    max-players: 80
+  bedwars-solo-1:
+    display: BedWars Solo 1
+    max-players: 40
+  bedwars-doubles-1:
+    display: BedWars Doubles 1
+    max-players: 40
+  bedwars-quads-1:
+    display: BedWars Quads 1
+    max-players: 40
+  spleef-1:
+    display: Spleef 1
+    max-players: 32
+  tntrun-1:
+    display: TNT Run 1
+    max-players: 32
+  aim:
+    display: Aim Trainer
+    max-players: 40
+  ffa:
+    display: FFA
+    max-players: 80
+  parkour:
+    display: Parkour
+    max-players: 80
+# /play <pool> routes to the eligible backend with the fewest connected players.
+# Add/remove pool members here and register the same names in BungeeCord config.yml.
+pools:
+  practice:
+    servers: [practice-1]
+  bedwars-solo:
+    servers: [bedwars-solo-1]
+  bedwars-doubles:
+    servers: [bedwars-doubles-1]
+  bedwars-quads:
+    servers: [bedwars-quads-1]
+  spleef:
+    servers: [spleef-1]
+  tntrun:
+    servers: [tntrun-1]
+messages:
+  prefix: '&8[&bNEXUS&8] '

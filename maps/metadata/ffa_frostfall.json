@@ -1,0 +1,75 @@
+{
+  "type": "ffa",
+  "size": [
+    121,
+    52,
+    121
+  ],
+  "spawns": [
+    [
+      60.5,
+      11.0,
+      60.5,
+      0.0,
+      0.0
+    ],
+    [
+      26.5,
+      9.0,
+      27.5,
+      0.0,
+      0.0
+    ],
+    [
+      93.5,
+      9.0,
+      26.5,
+      0.0,
+      0.0
+    ],
+    [
+      26.5,
+      9.0,
+      93.5,
+      0.0,
+      0.0
+    ],
+    [
+      93.5,
+      9.0,
+      94.5,
+      0.0,
+      0.0
+    ],
+    [
+      60.5,
+      25.0,
+      26.5,
+      0.0,
+      0.0
+    ],
+    [
+      26.5,
+      25.0,
+      60.5,
+      0.0,
+      0.0
+    ],
+    [
+      94.5,
+      25.0,
+      60.5,
+      0.0,
+      0.0
+    ],
+    [
+      60.5,
+      25.0,
+      94.5,
+      0.0,
+      0.0
+    ]
+  ],
+  "operator-review-required": true,
+  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+}

@@ -1,0 +1,11 @@
+id: bedwars_doubles
+name: "Orbit 8"
+mode: bedwars_doubles
+radius: 181
+teams: 8
+palette: [end_stone, blue_concrete, white_wool, emerald_block]
+layout:
+  - 8 team islands with larger 15-block footprint
+  - central emerald island
+  - symmetrical radial lanes
+  - team bed and generator markers

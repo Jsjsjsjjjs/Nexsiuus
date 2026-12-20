@@ -1,0 +1,10 @@
+# Generate from the map: python3 maps/tools/make_configs.py --origin X Y Z --world world
+lobby-server: lobby
+void-y: 66
+checkpoint-radius: 2.5     # horizontal distance that counts as reaching a checkpoint / the finish
+start: "world,10.5,75,30.5,-90,0"                  # "world,x,y,z,yaw,pitch"
+checkpoints:
+  - "world,51.5,77,27.5,0,0"
+  - "world,100.5,76,31.5,0,0"
+  - "world,151.5,71,33.5,0,0"            # list of the same format, in order
+finish: "world,199.5,71,30.5,0,0"

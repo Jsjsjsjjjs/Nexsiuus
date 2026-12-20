@@ -1,0 +1,14 @@
+id: practice_duel
+name: "Aether Ring"
+mode: practice
+style: clean_competitive
+radius: 101
+palette: [smooth_quartz, cyan_concrete, tinted_glass, sea_lantern]
+features:
+  - symmetrical square duel platform
+  - glass perimeter and four cardinal markers
+  - central landmark
+  - suggested loadouts: classic, nodebuff, boxing, sumo, build_uhc
+spawns:
+  red: [-12.5, 81, 0.5]
+  blue: [12.5, 81, 0.5]

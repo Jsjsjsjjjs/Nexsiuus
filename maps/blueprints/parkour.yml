@@ -1,0 +1,6 @@
+id: parkour
+name: "Skyline Circuit"
+mode: parkour
+radius: 91
+palette: [stone_bricks, lime_concrete]
+layout: elevated checkpoint route with alternating jump lengths; add checkpoints and timed leaderboard in gameplay module.

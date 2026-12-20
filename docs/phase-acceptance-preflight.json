@@ -1,0 +1,184 @@
+{
+  "project": "NEXUS",
+  "checks": [
+    {
+      "phase": "P1",
+      "check": "15 stable map IDs",
+      "pass": true,
+      "detail": "15 entries; 15 unique IDs"
+    },
+    {
+      "phase": "P1",
+      "check": "15 unique destination worlds",
+      "pass": true,
+      "detail": "15 entries; 15 unique worlds"
+    },
+    {
+      "phase": "P1",
+      "check": "15 schematic assets",
+      "pass": true,
+      "detail": "15 schematic files found"
+    },
+    {
+      "phase": "P1",
+      "check": "Metadata coverage",
+      "pass": true,
+      "detail": "all declared metadata paths exist"
+    },
+    {
+      "phase": "P6/P8",
+      "check": "Proxy baseline documented",
+      "pass": true,
+      "detail": "proxy profile detected: BungeeCord; single-server lobby world routes are a separate profile"
+    },
+    {
+      "phase": "P1",
+      "check": "Importer dry-run command",
+      "pass": true,
+      "detail": "import --dry-run performs a non-mutating preflight"
+    },
+    {
+      "phase": "P1",
+      "check": "Importer persistent hash/idempotency",
+      "pass": true,
+      "detail": "persistent SHA-256 ledger skips unchanged imports and refuses untracked/changed worlds"
+    },
+    {
+      "phase": "P1",
+      "check": "Importer backup/restore",
+      "pass": true,
+      "detail": "timestamped ZIP backup and staged path-safe restore are implemented; restore refuses existing worlds"
+    },
+    {
+      "phase": "P2",
+      "check": "versioned map manifest",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P3",
+      "check": "separate FFA mode catalogue",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P4",
+      "check": "requested Practice kit definitions",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P5",
+      "check": "BedWars arena/session coordinator foundation (live adapter remains single-match)",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P5",
+      "check": "Minigames arena/session coordinator foundation (live adapter remains single-match)",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P6",
+      "check": "persistent lobby NPC integration",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P7",
+      "check": "additive shared data migration",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P8",
+      "check": "PowerShell installer dry-run",
+      "pass": true,
+      "detail": "source indicator found"
+    },
+    {
+      "phase": "P6",
+      "check": "Lobby NPC/menu/route configuration",
+      "pass": true,
+      "detail": "PASS: 6 menus, all NPC references, all route destinations and menu command targets validated."
+    }
+  ],
+  "schematics": [
+    {
+      "file": "maps/schematics/aether_ring.schem",
+      "sha256": "cc170a4ec9abfd82bd122de014334267163acd91acaedd786dd265e330323658",
+      "bytes": 675
+    },
+    {
+      "file": "maps/schematics/astral_divide_solo.schem",
+      "sha256": "8e476db00809146205e5bf4da589dd03fc3fc011f4a965bfcbb21515ea8f6076",
+      "bytes": 4676
+    },
+    {
+      "file": "maps/schematics/event_horizon_quads.schem",
+      "sha256": "63cbb6c237fecd21aa7dacf98435908ede8cb766d3c3ea5671aaaa0a267d174a",
+      "bytes": 3866
+    },
+    {
+      "file": "maps/schematics/ffa_ashen_kingdom.schem",
+      "sha256": "ff26113a811a48cbfa90b409e19e40206b45b08aea27ac6f62898bf1cce78ff3",
+      "bytes": 2294
+    },
+    {
+      "file": "maps/schematics/ffa_colosseum.schem",
+      "sha256": "46602af6a24aec0986a811d3fcdae8d4f7b7c8f93935c80b2a37fbddb10d7c45",
+      "bytes": 2974
+    },
+    {
+      "file": "maps/schematics/ffa_desert_outpost.schem",
+      "sha256": "73f4c9518f2f684ad9cbd42ef7be1f2f35892da44bc4b14515a38a596cc41790",
+      "bytes": 2684
+    },
+    {
+      "file": "maps/schematics/ffa_frostfall.schem",
+      "sha256": "669841d393569cbc0c5ba8e310d7351eb57d1a523f2547641ec9c540e7563e4a",
+      "bytes": 2739
+    },
+    {
+      "file": "maps/schematics/ffa_neon_district.schem",
+      "sha256": "e519f969fd26d4b4963a5ce62d1e6a4928f50ed402aa7646aafe6e900063432d",
+      "bytes": 3099
+    },
+    {
+      "file": "maps/schematics/ffa_netherforge.schem",
+      "sha256": "c7908ea2a42ed24466bfca6c76d19cc789334e040b6a288b792183663595a28d",
+      "bytes": 2735
+    },
+    {
+      "file": "maps/schematics/ffa_sakura_garden.schem",
+      "sha256": "42d697a582113823370df1ae8333dadc458bc05313a0eb3152ee9e7813554b5c",
+      "bytes": 2820
+    },
+    {
+      "file": "maps/schematics/ffa_voidlands.schem",
+      "sha256": "7d2a21b58b18a36817c35af05cc96f4a1201d693d280bb8fe2914757128f46c6",
+      "bytes": 2819
+    },
+    {
+      "file": "maps/schematics/frostbite.schem",
+      "sha256": "c390d597b59d96f52e7c16b5b8d67d20e650883581a3c4a6251a65e3c40b8dce",
+      "bytes": 1122
+    },
+    {
+      "file": "maps/schematics/fusefall.schem",
+      "sha256": "0495d6b1fe0366dd2b30baba39658c68479ea7244f3c88752bc303d565f1965f",
+      "bytes": 2693
+    },
+    {
+      "file": "maps/schematics/orbit_8_doubles.schem",
+      "sha256": "a1e0cad676067479030914bf8798a9479fcaffb65b8e31974cd13e1003d55d18",
+      "bytes": 5257
+    },
+    {
+      "file": "maps/schematics/skyline_circuit.schem",
+      "sha256": "942fa1ba49212dca7a0ba1581a1d2e8803c5a717a1bfca3ee557143641eea0dd",
+      "bytes": 1430
+    }
+  ]
+}

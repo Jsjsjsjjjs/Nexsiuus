@@ -1,0 +1,6 @@
+id: spleef
+name: "Frostbite"
+mode: spleef
+radius: 111
+palette: [snow_block, packed_ice, sea_lantern]
+layout: large circular snow arena with lit boundary markers and clean center.

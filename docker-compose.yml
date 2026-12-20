@@ -1,0 +1,25 @@
+# Website + database for Coolify / any Docker host. Game servers connect to MySQL on port 3306 (firewall it!).
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+  web:
+    build: ./website
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      DB_HOST: db
+      DB_USER: nexus_web
+      DB_PASSWORD: ${WEB_DB_PASSWORD:?set in .env}
+      DB_NAME: nexus
+      SERVER_IP: ${SERVER_IP:-play.example.net}
+      TRUST_PROXY: 1
+    ports:
+      - "3000:3000"
+volumes:
+  dbdata:

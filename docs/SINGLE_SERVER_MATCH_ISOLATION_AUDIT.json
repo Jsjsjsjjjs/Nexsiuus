@@ -1,0 +1,30 @@
+{
+  "scope": "static source-shape only",
+  "results": [
+    {
+      "module": "bedwars",
+      "source": "bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java",
+      "signals": {
+        "singleton_state_field": true,
+        "single_player_membership_set": false,
+        "single_world_field": true,
+        "session_manager_type": false
+      },
+      "multi_match_ready": false,
+      "assessment": "SINGLE_MATCH_STATE_DETECTED"
+    },
+    {
+      "module": "minigames",
+      "source": "minigames/src/main/java/dev/nexus/minigames/Minigames.java",
+      "signals": {
+        "singleton_state_field": true,
+        "single_player_membership_set": false,
+        "single_world_field": true,
+        "session_manager_type": false
+      },
+      "multi_match_ready": false,
+      "assessment": "SINGLE_MATCH_STATE_DETECTED"
+    }
+  ],
+  "all_multi_match_ready": false
+}

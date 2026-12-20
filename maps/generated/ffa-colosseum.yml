@@ -1,0 +1,22 @@
+# Generate spawns from the FFA schematics: python3 maps/tools/make_configs.py --origin X Y Z --world world
+void-y: 68
+protection-seconds: 3     # spawn protection (ends early if you attack)
+kill-heal: 8              # health points restored per kill (2 = one heart)
+combat-seconds: 10        # leaving this soon after a hit counts as a death for you and a kill for them
+kit:
+  items: [IRON_SWORD, BOW, "ARROW:16", "GOLDEN_APPLE:2", "COOKED_BEEF:16"]
+  armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
+# "world,x,y,z,yaw,pitch" - add in game with /ffa addspawn
+spawns:
+  - "world,82.5,74,60.5,90,0"
+  - "world,79.5,74,71.5,120,0"
+  - "world,71.5,74,79.5,150,0"
+  - "world,60.5,74,82.5,180,0"
+  - "world,49.5,74,79.5,210,0"
+  - "world,41.5,74,71.5,240,0"
+  - "world,38.5,74,60.5,270,0"
+  - "world,41.5,74,49.5,300,0"
+  - "world,49.5,74,41.5,330,0"
+  - "world,60.5,74,38.5,0,0"
+  - "world,71.5,74,41.5,30,0"
+  - "world,79.5,74,49.5,60,0"

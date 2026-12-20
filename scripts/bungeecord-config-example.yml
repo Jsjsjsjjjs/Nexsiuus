@@ -1,0 +1,60 @@
+# Merge these entries into the BungeeCord config.yml servers section.
+# Keep every address private/firewalled; players should connect through the proxy only.
+servers:
+  lobby:
+    address: 127.0.0.1:25566
+    motd: '&bNEXUS Lobby'
+    restricted: false
+  # Legacy destinations used by the current lobby selector.
+  practice:
+    address: 127.0.0.1:25567
+    motd: '&bNEXUS Practice (default)'
+    restricted: false
+  bedwars:
+    address: 127.0.0.1:25568
+    motd: '&bNEXUS BedWars (default Solo)'
+    restricted: false
+  minigames:
+    address: 127.0.0.1:25569
+    motd: '&bNEXUS Minigames (default Spleef)'
+    restricted: false
+  practice-1:
+    address: 127.0.0.1:25567
+    motd: '&bNEXUS Practice 1'
+    restricted: false
+  bedwars-solo-1:
+    address: 127.0.0.1:25568
+    motd: '&bNEXUS BedWars Solo 1'
+    restricted: false
+  bedwars-doubles-1:
+    address: 127.0.0.1:25573
+    motd: '&bNEXUS BedWars Doubles 1'
+    restricted: false
+  bedwars-quads-1:
+    address: 127.0.0.1:25574
+    motd: '&bNEXUS BedWars Quads 1'
+    restricted: false
+  spleef-1:
+    address: 127.0.0.1:25569
+    motd: '&bNEXUS Spleef 1'
+    restricted: false
+  tntrun-1:
+    address: 127.0.0.1:25575
+    motd: '&bNEXUS TNT Run 1'
+    restricted: false
+  aim:
+    address: 127.0.0.1:25570
+    motd: '&bNEXUS Aim Trainer'
+    restricted: false
+  ffa:
+    address: 127.0.0.1:25571
+    motd: '&bNEXUS FFA'
+    restricted: false
+  parkour:
+    address: 127.0.0.1:25572
+    motd: '&bNEXUS Parkour'
+    restricted: false
+
+# Keep your existing listeners section and use lobby as the default priority:
+# priorities: [lobby]
+# force_default_server: false

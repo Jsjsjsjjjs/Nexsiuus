@@ -1,0 +1,6 @@
+id: tntrun
+name: "Fusefall"
+mode: tnt_run
+radius: 111
+palette: [sand, tnt, sea_lantern]
+layout: layered circular running platforms; implement timed block decay in the minigame engine.

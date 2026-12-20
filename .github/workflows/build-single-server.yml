@@ -1,0 +1,46 @@
+name: Build NEXUS single-server release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Validate map manifest
+        run: python3 maps/tools/validate_manifest.py
+      - name: Build plugins
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Stage single-server bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/NEXUS-single-server"
+          mkdir -p "$out/plugins" "$out/maps" "$out/configs"
+          for module in lobby practice bedwars minigames aim-trainer ffa parkour map-importer; do
+            jar="$(find "$module/target" -maxdepth 1 -type f -name '*.jar' ! -name '*sources*' ! -name '*javadoc*' | head -n1)"
+            test -n "$jar"
+            cp "$jar" "$out/plugins/"
+          done
+          cp -R maps/. "$out/maps/"
+          cp -R single-server/configs/. "$out/configs/"
+          cp single-server/README.md single-server/NEXUS_LOBBY_MAP.md single-server/NEXUS_LOBBY_MAP.svg "$out/"
+          cp docs/SINGLE_SERVER_IMPLEMENTATION.md "$out/"
+          cd "$RUNNER_TEMP"
+          zip -qr NEXUS-single-server-release.zip NEXUS-single-server
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-single-server-release
+          path: ${{ runner.temp }}/NEXUS-single-server-release.zip
+          if-no-files-found: error

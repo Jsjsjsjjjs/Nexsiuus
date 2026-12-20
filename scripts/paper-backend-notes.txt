@@ -1,0 +1,12 @@
+For each Paper backend:
+- spigot.yml: settings.bungeecord: true
+- server.properties: online-mode=false (ONLY behind a secured proxy; firewall every backend port to the proxy host)
+- server.properties: unique server-port per backend
+- Install BungeeGuard (or use Velocity modern forwarding) so nobody can bypass the proxy and spoof UUIDs.
+- Plugin per backend:
+    lobby      -> nexus-lobby
+    practice   -> nexus-practice   (+ MySQL for ranked)
+    bedwars    -> nexus-bedwars    (+ bedwars-template world folder)
+    minigames  -> nexus-minigames  (+ minigame-template world folder, set "game:" to spleef or tntrun)
+    aim        -> nexus-aim-trainer
+- Bedwars/minigames servers shut down after each game: run them with auto-restart (Pterodactyl or a restart loop).

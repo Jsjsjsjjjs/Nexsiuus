@@ -1,0 +1,12 @@
+id: bedwars_solo
+name: "Astral Divide"
+mode: bedwars_solo
+radius: 151
+teams: 8
+palette: [end_stone, white_wool, red_bed, emerald_block, oak_planks]
+layout:
+  - 8 evenly spaced team islands on an outer ring
+  - central emerald island
+  - short protected bridges from each team island toward mid
+  - team island bed platform and generator marker
+notes: "Starter generated layout. Add resource generator entities, shop NPCs, team-colored detailing, and playtest bridge distances before public release."

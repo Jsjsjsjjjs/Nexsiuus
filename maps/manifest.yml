@@ -1,0 +1,129 @@
+# NEXUS map source-of-truth manifest, schema version 1.
+# Coordinates in metadata are schematic-relative. Importer must preserve origin semantics.
+schema-version: 1
+maps:
+  - id: practice_aether_ring
+    display-name: Aether Ring
+    category: practice
+    schematic: schematics/aether_ring.schem
+    metadata: metadata/aether_ring.json
+    backend: practice
+    world: nexus_practice_aether_ring
+    enabled: true
+  - id: bedwars_astral_divide_solo
+    display-name: Astral Divide
+    category: bedwars
+    schematic: schematics/astral_divide_solo.schem
+    metadata: metadata/astral_divide_solo.json
+    backend: bedwars
+    world: nexus_bw_astral_divide_solo
+    queue: solo
+    enabled: true
+  - id: bedwars_orbit_8_doubles
+    display-name: Orbit 8
+    category: bedwars
+    schematic: schematics/orbit_8_doubles.schem
+    metadata: metadata/orbit_8_doubles.json
+    backend: bedwars
+    world: nexus_bw_orbit_8_doubles
+    queue: doubles
+    enabled: true
+  - id: bedwars_event_horizon_quads
+    display-name: Event Horizon
+    category: bedwars
+    schematic: schematics/event_horizon_quads.schem
+    metadata: metadata/event_horizon_quads.json
+    backend: bedwars
+    world: nexus_bw_event_horizon_quads
+    queue: quads
+    enabled: true
+  - id: parkour_skyline_circuit
+    display-name: Skyline Circuit
+    category: parkour
+    schematic: schematics/skyline_circuit.schem
+    metadata: metadata/skyline_circuit.json
+    backend: parkour
+    world: nexus_parkour_skyline_circuit
+    enabled: true
+  - id: minigames_frostbite
+    display-name: Frostbite
+    category: minigames
+    schematic: schematics/frostbite.schem
+    metadata: metadata/frostbite.json
+    backend: minigames
+    world: nexus_minigame_frostbite
+    game: spleef
+    enabled: true
+  - id: minigames_fusefall
+    display-name: Fusefall
+    category: minigames
+    schematic: schematics/fusefall.schem
+    metadata: metadata/fusefall.json
+    backend: minigames
+    world: nexus_minigame_fusefall
+    game: tntrun
+    enabled: true
+  - id: ffa_colosseum
+    display-name: Colosseum
+    category: ffa
+    schematic: schematics/ffa_colosseum.schem
+    metadata: metadata/ffa_colosseum.json
+    backend: ffa
+    world: nexus_ffa_colosseum
+    enabled: true
+  - id: ffa_ashen_kingdom
+    display-name: Ashen Kingdom
+    category: ffa
+    schematic: schematics/ffa_ashen_kingdom.schem
+    metadata: metadata/ffa_ashen_kingdom.json
+    backend: ffa
+    world: nexus_ffa_ashen_kingdom
+    enabled: true
+  - id: ffa_voidlands
+    display-name: Voidlands
+    category: ffa
+    schematic: schematics/ffa_voidlands.schem
+    metadata: metadata/ffa_voidlands.json
+    backend: ffa
+    world: nexus_ffa_voidlands
+    enabled: true
+  - id: ffa_neon_district
+    display-name: Neon District
+    category: ffa
+    schematic: schematics/ffa_neon_district.schem
+    metadata: metadata/ffa_neon_district.json
+    backend: ffa
+    world: nexus_ffa_neon_district
+    enabled: true
+  - id: ffa_desert_outpost
+    display-name: Desert Outpost
+    category: ffa
+    schematic: schematics/ffa_desert_outpost.schem
+    metadata: metadata/ffa_desert_outpost.json
+    backend: ffa
+    world: nexus_ffa_desert_outpost
+    enabled: true
+  - id: ffa_frostfall
+    display-name: Frostfall
+    category: ffa
+    schematic: schematics/ffa_frostfall.schem
+    metadata: metadata/ffa_frostfall.json
+    backend: ffa
+    world: nexus_ffa_frostfall
+    enabled: true
+  - id: ffa_netherforge
+    display-name: Netherforge
+    category: ffa
+    schematic: schematics/ffa_netherforge.schem
+    metadata: metadata/ffa_netherforge.json
+    backend: ffa
+    world: nexus_ffa_netherforge
+    enabled: true
+  - id: ffa_sakura_garden
+    display-name: Sakura Garden
+    category: ffa
+    schematic: schematics/ffa_sakura_garden.schem
+    metadata: metadata/ffa_sakura_garden.json
+    backend: ffa
+    world: nexus_ffa_sakura_garden
+    enabled: true

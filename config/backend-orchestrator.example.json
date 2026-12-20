@@ -1,0 +1,14 @@
+{
+  "backends": {
+    "bedwars-solo-2": {
+      "root": "/srv/nexus/bedwars-solo-2",
+      "jar": "/srv/nexus/bedwars-solo-2/paper.jar",
+      "java": "java",
+      "port": 25580,
+      "bind": "127.0.0.1",
+      "max_players": 40,
+      "pid": null,
+      "state": "STOPPED"
+    }
+  }
+}
