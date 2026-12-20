@@ -145,3 +145,16 @@ by the plugin. Regression coverage verifies the ordering and tracked-block path.
   equipment, and scoreboard iteration to resolve state through `BedwarsArenaRuntime`.
 - The Bukkit `BwTeam` catalogue and alive display remain adapter-owned and still
   require a full per-session conversion before simultaneous arenas are supported.
+
+## BedWars session-owned Paper resources — Pass 70
+
+- Added a Paper resource owner attached to `BedwarsArenaRuntime`, bound to a concrete world and validated against the runtime session ID/world name.
+- Moved scoreboards, shop NPC references, countdown/generator task handles into the resource owner; resource close cancels tasks and removes its shop NPCs.
+- Live shop interaction now checks NPC ownership through the active session resource. Gameplay world lookups for entity spawning, item drops, nearby-entity checks and TNT creation now resolve through the session resource binding.
+- Round reset closes the previous resource owner before creating the next runtime.
+- Validation: all 29 Python regression scripts pass; Python compileall, Phase 0 (26/26), single-server validation and the new 10/10 resource contract pass.
+- Scope boundary: Bukkit team catalogue/alive state and complete multi-session event dispatch remain unextracted. This is not production-ready simultaneous BedWars. Maven and live Paper tests remain outstanding.
+
+## Pass 71 — BedWars team-state authority (2026-12-20)
+
+The live BedWars adapter no longer keeps duplicate mutable team alive/bed/active state. It reads team snapshots from the session-owned `BedwarsMatchController`; elimination and bed destruction mutate only that authoritative state. Generator activation, respawn eligibility, win checks, bed notifications, and scoreboard status now derive from the controller. All 30 Python regression scripts pass. Maven and live Paper validation were not run. This does not yet provide simultaneous live multi-arena BedWars; global match phase/countdown fields and single-active-session wiring remain.

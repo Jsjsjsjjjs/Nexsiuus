@@ -53,33 +53,6 @@ kits:
     icon: GOLDEN_APPLE
     items: [DIAMOND_SWORD, "GOLDEN_APPLE:16", "ENDER_PEARL:2"]
     armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
-  nethpot:
-    icon: SPLASH_POTION
-    ranked: true
-    items: [NETHERITE_SWORD, "ENDER_PEARL:16", "COOKED_BEEF:64", "TOTEM_OF_UNDYING:1"]
-    fill-potions: strong_healing
-    armor: {helmet: NETHERITE_HELMET, chestplate: NETHERITE_CHESTPLATE, leggings: NETHERITE_LEGGINGS, boots: NETHERITE_BOOTS}
-  diamond_pot:
-    icon: SPLASH_POTION
-    ranked: true
-    items: [DIAMOND_SWORD, "ENDER_PEARL:16", "COOKED_BEEF:64"]
-    fill-potions: strong_healing
-    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
-  mace:
-    icon: MACE
-    ranked: true
-    items: [MACE, "WIND_CHARGE:16", "ENDER_PEARL:8", "GOLDEN_APPLE:8", "COOKED_BEEF:32"]
-    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
-  uhc:
-    icon: GOLDEN_APPLE
-    ranked: true
-    items: [DIAMOND_SWORD, BOW, "ARROW:32", "GOLDEN_APPLE:8", "WATER_BUCKET:1", "LAVA_BUCKET:1", "COOKED_BEEF:32"]
-    armor: {helmet: DIAMOND_HELMET, chestplate: IRON_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
-  smp:
-    icon: DIAMOND_AXE
-    ranked: true
-    items: [DIAMOND_SWORD, DIAMOND_AXE, SHIELD, "ENDER_PEARL:8", "GOLDEN_APPLE:8", "COOKED_BEEF:32", "WATER_BUCKET:1"]
-    armor: {helmet: DIAMOND_HELMET, chestplate: DIAMOND_CHESTPLATE, leggings: DIAMOND_LEGGINGS, boots: DIAMOND_BOOTS}
 
 # Easiest: generate these from the map schematics with maps/tools/make_configs.py
 # Coordinates below are derived from maps/metadata/aether_ring.json and the

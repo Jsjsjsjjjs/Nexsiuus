@@ -169,13 +169,6 @@ public final class NexusMapImporter extends JavaPlugin implements CommandExecuto
             row.put("id", entry.id()); row.put("display-name", entry.name());
             row.put("category", entry.category()); row.put("world", entry.world());
             row.put("enabled", entry.enabled());
-            // Publish the exact schematic paste origin so consumers can translate
-            // every relative spawn/objective coordinate without relying on the
-            // world's integer-rounded Bukkit spawn location.
-            row.put("paste-origin", List.of(
-                    getConfig().getInt("paste-origin.x", 0),
-                    getConfig().getInt("paste-origin.y", 64),
-                    getConfig().getInt("paste-origin.z", 0)));
             if (!entry.game().isBlank()) row.put("game", entry.game());
             if (!entry.queue().isBlank()) row.put("queue", entry.queue());
             File folder = new File(Bukkit.getWorldContainer(), entry.world());

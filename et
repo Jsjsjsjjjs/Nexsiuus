@@ -1,0 +1,18 @@
+[1mdiff --git a/bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java b/bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java[m
+[1mindex 6c1fd1b..0a8b7ff 100644[m
+[1m--- a/bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java[m
+[1m+++ b/bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java[m
+[36m@@ -951,7 +951,12 @@[m [mpublic final class Bedwars extends JavaPlugin implements Listener, CommandExecut[m
+         p.getInventory().removeItem(new ItemStack(s.cost(), s.price()));[m
+         if (s.armor() != null) {[m
+             if (arenaRuntime != null) arenaRuntime.setArmorTier(p.getUniqueId(), s.armor());[m
+[31m-            gameplayState.setArmorTier(p.getUniqueId(), s.armor());[m
+[32m+[m[32m            gameplayState.setArmorTier(p.getUniqueId(), switch (s.armor()) {[m
+[32m+[m[32m                case "CHAINMAIL" -> 1;[m
+[32m+[m[32m                case "IRON" -> 2;[m
+[32m+[m[32m                case "DIAMOND" -> 3;[m
+[32m+[m[32m                default -> throw new IllegalArgumentException("Unknown armor tier: " + s.armor());[m
+[32m+[m[32m            });[m
+             p.getInventory().setLeggings(new ItemStack(Material.valueOf(s.armor() + "_LEGGINGS")));[m
+             p.getInventory().setBoots(new ItemStack(Material.valueOf(s.armor() + "_BOOTS")));[m
+         } else {[m

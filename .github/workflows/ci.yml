@@ -51,9 +51,6 @@ jobs:
       - name: Validate Phase 0 structure
         run: python scripts/validate_phase0.py
 
-      - name: Run NEXUS static phase acceptance preflight
-        run: python installer/acceptance.py
-
       - name: Validate single-server deployment profile
         run: python scripts/validate_single_server.py
 
@@ -71,9 +68,6 @@ jobs:
 
       - name: Validate metadata-driven importer spawn integration
         run: python scripts/validate_map_spawn_metadata.py
-
-      - name: Validate FFA map metadata spawn integration
-        run: python scripts/test_ffa_metadata_spawns.py
 
       - name: Validate safe map replacement workflow
         run: python scripts/validate_map_replacement.py

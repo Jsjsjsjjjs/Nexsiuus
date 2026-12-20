@@ -13,10 +13,10 @@ def require(path: str, snippets: list[str]) -> None:
 require("bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java", [
     "private BedwarsMatchState gameplayState;",
     "private BedwarsMatchController matchController;",
-    "matchController = new BedwarsMatchController(configuredMatchId, resources().teams.keySet());",
+    "matchController = new BedwarsMatchController(configuredMatchId, teams.keySet());",
     "matchSessionRegistry.attachArenaRuntime(activeSessionId, arenaRuntime);",
     "private BedwarsArenaRuntime arenaRuntime;",
-    "arenaRuntime.join(p.getUniqueId(), resources().teamSize)",
+    "arenaRuntime.join(p.getUniqueId(), teamSize)",
     "matchController.start()",
     "matchController.eliminate(p.getUniqueId());",
     "matchController.destroyBed(owner.name);",
@@ -65,8 +65,9 @@ print("Disconnect lifecycle audit: PASS (active minigame participants remain in 
 # End-of-round cleanup must reset the state model before accepting another round.
 require("bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java", [
     "arenaRuntime.resetForNextRound();",
-    "team.bedAlive = true;",
-    "team.alive.clear();",
+    "private boolean teamBedAlive(BwTeam team)",
+    "private Set<UUID> teamAlive(BwTeam team)",
+    "matchController.state().teams().get(team.name.toLowerCase",
 ])
 require("bedwars/src/main/java/dev/nexus/bedwars/BedwarsArenaRuntime.java", [
     "public boolean join(UUID player, int teamCapacity)",

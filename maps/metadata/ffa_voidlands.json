@@ -1,61 +1,55 @@
 {
-  "type": "ffa",
+  "schema-version": 1,
+  "map-id": "ffa_voidlands",
   "size": [
     121,
-    52,
+    58,
     121
   ],
   "spawns": [
     [
-      60.5,
-      19.0,
-      60.5,
-      0.0,
-      0.0
+      82.5,
+      10.0,
+      60.5
+    ],
+    [
+      76.1,
+      10.0,
+      76.1
     ],
     [
       60.5,
-      9.0,
-      24.5,
-      0.0,
-      0.0
+      10.0,
+      82.5
     ],
     [
-      91.5,
-      9.0,
-      42.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      76.1
     ],
     [
-      91.5,
-      9.0,
-      78.5,
-      0.0,
-      0.0
+      38.5,
+      10.0,
+      60.5
+    ],
+    [
+      44.9,
+      10.0,
+      44.9
     ],
     [
       60.5,
-      9.0,
-      96.5,
-      0.0,
-      0.0
+      10.0,
+      38.5
     ],
     [
-      29.5,
-      9.0,
-      78.5,
-      0.0,
-      0.0
-    ],
-    [
-      29.5,
-      9.0,
-      42.5,
-      0.0,
-      0.0
+      76.1,
+      10.0,
+      44.9
     ]
   ],
-  "operator-review-required": true,
-  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+  "coordinate-space": "schematic-relative",
+  "spawn-source": "maps/tools/build_ffa_maps.py authored geometry",
+  "operator-verification-required": true,
+  "spawn-placement-note": "inside the authored radius-27 central island floor at y=9"
 }

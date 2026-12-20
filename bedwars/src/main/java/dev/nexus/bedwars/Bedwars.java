@@ -84,9 +84,6 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         final String name;
         final DyeColor dye;
         Location spawn, bed, gen;
-        boolean bedAlive = true;
-        boolean active;
-        final Set<UUID> alive = new HashSet<>();
         BwTeam(String name, DyeColor dye) { this.name = name; this.dye = dye; }
         String tag() { return String.format("<#%06x>", dye.getColor().asRGB()); }
         String label() { return tag() + name.charAt(0) + name.substring(1).toLowerCase().replace('_', ' '); }
@@ -108,20 +105,18 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
     private ArenaSessionAllocator arenaSessionAllocator;
     private MatchSessionRegistry matchSessionRegistry;
     private String activeSessionId;
-    /** Bootstrap resources are transferred to the arena runtime after configuration. */
-    private BedwarsArenaResources bootstrapResources = new BedwarsArenaResources();
+    private Location waiting;
+    private int teamSize;
+    private final Map<String, BwTeam> teams = new LinkedHashMap<>();
     private final List<ShopItem> shop = new ArrayList<>();
+    private BukkitRunnable countdownTask;
     private int countdownLeft;
 
     @Override
     public void onDisable() {
-        if (arenaRuntime != null) arenaRuntime.close();
-        else if (bootstrapResources != null) bootstrapResources.close();
+        if (countdownTask != null) countdownTask.cancel();
+        if (arenaRuntime != null && arenaRuntime.resources() != null) arenaRuntime.resources().close();
         if (matchSessionRegistry != null) matchSessionRegistry.closeAll();
-    }
-
-    private BedwarsArenaResources resources() {
-        return arenaRuntime != null ? (BedwarsArenaResources) arenaRuntime.resources() : bootstrapResources;
     }
 
     // ---------- setup ----------
@@ -146,7 +141,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         getServer().getPluginManager().registerEvents(this, this);
         getCommand("bwstart").setExecutor(this);
         getCommand("bwjoin").setExecutor(this);
-        resources().teamSize = Math.max(1, getConfig().getInt("team-size", 1));
+        teamSize = Math.max(1, getConfig().getInt("team-size", 1));
         if (getConfig().getInt("min-players", 2) < 2) {
             getLogger().severe("min-players must be at least 2.");
             getServer().getPluginManager().disablePlugin(this);
@@ -157,14 +152,14 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         loadTeams();
         String configuredMatchId = getConfig().getString("match-api.match-id", "").trim().isEmpty() ? "bedwars-default" : getConfig().getString("match-api.match-id", "bedwars-default").trim();
         try {
-            matchController = new BedwarsMatchController(configuredMatchId, resources().teams.keySet());
+            matchController = new BedwarsMatchController(configuredMatchId, teams.keySet());
             gameplayState = matchController.state();
         } catch (IllegalArgumentException ex) {
             getLogger().severe("Invalid BedWars match state configuration: " + ex.getMessage());
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (resources().teams.size() < 2) {
+        if (teams.size() < 2) {
             getLogger().severe("BedWars requires at least two valid teams. Check teams.*.spawn and teams.*.bed in config.yml.");
             getServer().getPluginManager().disablePlugin(this);
             return;
@@ -177,8 +172,8 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         try {
             activeSessionId = configuredMatchId;
             matchSessionRegistry.create(activeSessionId, world.getName(), maxPlayers());
-            arenaRuntime = new BedwarsArenaRuntime(activeSessionId, world.getName(), matchController, bootstrapResources);
-            bootstrapResources = null; // runtime is now the sole owner of Bukkit arena resources
+            arenaRuntime = new BedwarsArenaRuntime(activeSessionId, world.getName(), matchController);
+            arenaRuntime.attachResources(new BedwarsArenaResources(activeSessionId, world));
             matchSessionRegistry.attachArenaRuntime(activeSessionId, arenaRuntime);
         } catch (RuntimeException ex) {
             getLogger().severe("Could not register active BedWars session: " + ex.getMessage());
@@ -187,12 +182,9 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         }
         loadShop();
         startMatchHeartbeat();
-        resources().trackTask(new BukkitRunnable() {
-            @Override public void run() {
-                if (arenaRuntime == null || matchSessionRegistry == null) { cancel(); return; }
-                refreshBoards();
-            }
-        }.runTaskTimer(this, 20L, 20L));
+        new BukkitRunnable() {
+            @Override public void run() { refreshBoards(); }
+        }.runTaskTimer(this, 20L, 20L);
     }
 
     // Publishes this single-match backend to the NEXUS website registry.
@@ -233,9 +225,8 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         final URI uri;
         try { uri = URI.create(endpoint.replaceAll("/+$", "") + "/api/internal/matches/heartbeat"); }
         catch (IllegalArgumentException ex) { getLogger().warning("Invalid match-api.url: " + ex.getMessage()); return; }
-        resources().trackTask(new BukkitRunnable() {
+        new BukkitRunnable() {
             @Override public void run() {
-                if (matchSessionRegistry == null || activeSessionId == null) { cancel(); return; }
                 String lifecycle = state.name();
                 if (lifecycle.equals("ENDING")) lifecycle = "ENDING";
                 String body = "{\"matchId\":\"" + jsonEscape(matchId) + "\",\"game\":\"bedwars\""
@@ -250,7 +241,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                     if (response.statusCode() >= 400) getLogger().warning("Match heartbeat rejected with HTTP " + response.statusCode());
                 }).exceptionally(error -> { getLogger().warning("Match heartbeat failed: " + error.getMessage()); return null; });
             }
-        }.runTaskTimer(this, 20L, 600L));
+        }.runTaskTimer(this, 20L, 600L);
         getLogger().info("Live match heartbeat enabled for " + matchId + " (" + backend + ").");
     }
 
@@ -341,8 +332,8 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
     }
 
     private void loadTeams() {
-        resources().waitingSpawn = loc(getConfig().getString("waiting-spawn"));
-        if (resources().waitingSpawn == null) resources().waitingSpawn = world.getSpawnLocation();
+        waiting = loc(getConfig().getString("waiting-spawn"));
+        if (waiting == null) waiting = world.getSpawnLocation();
         ConfigurationSection s = getConfig().getConfigurationSection("teams");
         if (s == null) return;
         for (String k : s.getKeys(false)) {
@@ -357,13 +348,13 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                 getLogger().warning("Team " + k + " needs spawn and bed coordinates; skipped.");
                 continue;
             }
-            resources().teams.put(t.name, t);
+            teams.put(t.name, t);
         }
     }
 
     private BwTeam teamById(String id) {
         if (id == null) return null;
-        for (BwTeam team : resources().teams.values()) if (team.name.equalsIgnoreCase(id)) return team;
+        for (BwTeam team : teams.values()) if (team.name.equalsIgnoreCase(id)) return team;
         return null;
     }
 
@@ -423,11 +414,34 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
 
     // ---------- lobby / countdown ----------
 
+    private World gameWorld() {
+        return arenaRuntime != null && arenaRuntime.resources() != null
+                ? arenaRuntime.resources().world() : world;
+    }
+
     private Set<UUID> players() { return arenaRuntime == null ? Set.of() : arenaRuntime.players(); }
     private BwTeam teamOf(UUID player) {
         return arenaRuntime == null ? null : teamById(arenaRuntime.teamOf(player));
     }
-    private int maxPlayers() { return Math.max(1, resources().teams.size() * resources().teamSize); }
+
+    /** Team membership, bed status and alive state are read from the owning match controller. */
+    private BedwarsMatchState.TeamSnapshot teamState(BwTeam team) {
+        if (team == null || matchController == null) return null;
+        return matchController.state().teams().get(team.name.toLowerCase(java.util.Locale.ROOT));
+    }
+    private boolean teamActive(BwTeam team) {
+        BedwarsMatchState.TeamSnapshot snapshot = teamState(team);
+        return snapshot != null && !snapshot.members().isEmpty();
+    }
+    private boolean teamBedAlive(BwTeam team) {
+        BedwarsMatchState.TeamSnapshot snapshot = teamState(team);
+        return snapshot != null && snapshot.bedAlive();
+    }
+    private Set<UUID> teamAlive(BwTeam team) {
+        BedwarsMatchState.TeamSnapshot snapshot = teamState(team);
+        return snapshot == null ? Set.of() : snapshot.alive();
+    }
+    private int maxPlayers() { return Math.max(1, teams.size() * teamSize); }
 
     private void resetPlayer(Player p) {
         p.getInventory().clear();
@@ -457,7 +471,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                 p.sendMessage(MM.deserialize("<red>This BedWars session is unavailable or full."));
                 return;
             }
-            if (arenaRuntime == null || !arenaRuntime.join(p.getUniqueId(), resources().teamSize)) {
+            if (arenaRuntime == null || !arenaRuntime.join(p.getUniqueId(), teamSize)) {
                 matchSessionRegistry.leave(activeSessionId, p.getUniqueId());
                 p.sendMessage(MM.deserialize("<red>This BedWars match could not assign you to a team."));
                 return;
@@ -471,7 +485,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                 return;
             }
             p.setGameMode(GameMode.ADVENTURE);
-            p.teleport(resources().waitingSpawn);
+            p.teleport(waiting);
             broadcast("<gray>" + p.getName() + " <yellow>joined <gray>(" + players().size() + "/" + maxPlayers() + ")");
             if (state == State.WAITING && players().size() >= getConfig().getInt("min-players", 2)) startCountdown();
         }
@@ -483,14 +497,13 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         if (!getConfig().getBoolean("single-server-mode", false)) e.quitMessage(null);
         UUID id = p.getUniqueId();
         if (matchSessionRegistry != null) matchSessionRegistry.leave(id);
-        resources().clearScoreboard(id);
+        if (arenaRuntime != null && arenaRuntime.resources() != null) arenaRuntime.resources().removePlayer(id);
         if (arenaRuntime != null) arenaRuntime.clearCombat(id);
         if (state == State.WAITING || state == State.STARTING) {
             if (state == State.STARTING && players().size() < getConfig().getInt("min-players", 2)) cancelCountdown();
         } else if (state == State.PLAYING) {
             BwTeam t = teamOf(id);
             if (t != null) {
-                t.alive.remove(id);
                 if (matchController != null) matchController.eliminate(id);
                 broadcast(t.tag() + p.getName() + " <gray>left the game.");
                 checkWin();
@@ -508,7 +521,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         if (matchSessionRegistry == null || !matchSessionRegistry.start(activeSessionId, getConfig().getInt("min-players", 2))) return;
         state = State.STARTING;
         countdownLeft = getConfig().getInt("countdown", 20);
-        resources().countdownTask = new BukkitRunnable() {
+        countdownTask = new BukkitRunnable() {
             @Override public void run() {
                 if (countdownLeft <= 0) { cancel(); startGame(); return; }
                 if (countdownLeft <= 5 || countdownLeft % 10 == 0) {
@@ -521,12 +534,13 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                 }
                 countdownLeft--;
             }
-        }.runTaskTimer(this, 0L, 20L);
-        resources().trackTask(resources().countdownTask);
+        };
+        org.bukkit.scheduler.BukkitTask task = countdownTask.runTaskTimer(this, 0L, 20L);
+        if (arenaRuntime != null && arenaRuntime.resources() != null) arenaRuntime.resources().trackTask(task);
     }
 
     private void cancelCountdown() {
-        resources().cancelCountdown();
+        if (countdownTask != null) countdownTask.cancel();
         if (matchSessionRegistry != null) matchSessionRegistry.cancelStart(activeSessionId);
         state = State.WAITING; matchStartedAt = null;
         broadcast("<red>Not enough players. Countdown cancelled.");
@@ -536,7 +550,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
 
     private void startGame() {
         long connected = players().stream().filter(id -> Bukkit.getPlayer(id) != null).count();
-        if (resources().teams.size() < 2 || connected < getConfig().getInt("min-players", 2)) {
+        if (teams.size() < 2 || connected < getConfig().getInt("min-players", 2)) {
             if (matchSessionRegistry != null) matchSessionRegistry.cancelStart(activeSessionId);
             state = State.WAITING; matchStartedAt = null;
             broadcast("<red>Cannot start: at least two teams and the configured minimum players are required.");
@@ -563,23 +577,8 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         }
         state = State.PLAYING;
         matchStartedAt = Instant.now();
-        List<BwTeam> list = new ArrayList<>(resources().teams.values());
-        for (Map.Entry<String, BedwarsMatchState.TeamSnapshot> entry : gameplayState.teams().entrySet()) {
-            BwTeam team = teamById(entry.getKey());
-            if (team == null) continue;
-            team.alive.clear();
-            team.alive.addAll(entry.getValue().alive());
-            team.active = !team.alive.isEmpty();
-        }
-        // Keep the Bukkit-facing team model and the session-owned state model in sync.
-        // Inactive teams have no participants and therefore must not retain a respawnable bed.
-        for (BwTeam t : list) {
-            if (!t.active) {
-                t.bedAlive = false;
-                if (matchController != null) matchController.destroyBed(t.name);
-                else gameplayState.destroyBed(t.name);
-            }
-        }
+        // The controller is authoritative; Bukkit team objects retain only map/config metadata.
+        for (BwTeam t : teams.values()) if (!teamActive(t)) matchController.destroyBed(t.name);
         for (UUID id : players()) {
             Player p = Bukkit.getPlayer(id);
             if (p == null) continue;
@@ -590,29 +589,31 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                     Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(500))));
         }
         for (Location l : locs("shops")) {
-            Villager v = world.spawn(l, Villager.class, vil -> {
+            Villager v = gameWorld().spawn(l, Villager.class, vil -> {
                 vil.setAI(false);
                 vil.setInvulnerable(true);
                 vil.setSilent(true);
                 vil.customName(MM.deserialize("<green><bold>ITEM SHOP"));
                 vil.setCustomNameVisible(true);
             });
-            resources().trackShopEntity(v);
+            if (arenaRuntime != null && arenaRuntime.resources() != null) arenaRuntime.resources().registerShopEntity(v);
         }
-        resources().trackTask(new BukkitRunnable() {
+        BukkitRunnable generatorTask = new BukkitRunnable() {
             int s = 0;
             @Override public void run() {
                 if (state != State.PLAYING) { cancel(); return; }
                 s++;
-                for (BwTeam t : resources().teams.values()) {
-                    if (!t.active || t.gen == null) continue;
+                for (BwTeam t : teams.values()) {
+                    if (!teamActive(t) || t.gen == null) continue;
                     drop(t.gen, Material.IRON_INGOT);
                     if (s % 6 == 0) drop(t.gen, Material.GOLD_INGOT);
                 }
                 if (s % 30 == 0) for (Location l : locs("diamond-gens")) drop(l, Material.DIAMOND);
                 if (s % 60 == 0) for (Location l : locs("emerald-gens")) drop(l, Material.EMERALD);
             }
-        }.runTaskTimer(this, 20L, 20L));
+        };
+        org.bukkit.scheduler.BukkitTask generatorHandle = generatorTask.runTaskTimer(this, 20L, 20L);
+        if (arenaRuntime != null && arenaRuntime.resources() != null) arenaRuntime.resources().trackTask(generatorHandle);
     }
 
     @Override
@@ -624,7 +625,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
             return true;
         }
         if ((state == State.WAITING || state == State.STARTING) && !players().isEmpty()) {
-            resources().cancelCountdown();
+            if (countdownTask != null) countdownTask.cancel();
             startGame();
             sender.sendMessage("Game started.");
         }
@@ -634,11 +635,11 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
     private void drop(Location l, Material m) {
         int cap = (m == Material.IRON_INGOT || m == Material.GOLD_INGOT) ? 48 : 12;
         int near = 0;
-        for (org.bukkit.entity.Entity en : world.getNearbyEntities(l, 1.5, 1.5, 1.5)) {
+        for (org.bukkit.entity.Entity en : gameWorld().getNearbyEntities(l, 1.5, 1.5, 1.5)) {
             if (en instanceof Item it && it.getItemStack().getType() == m) near += it.getItemStack().getAmount();
         }
         if (near >= cap) return;
-        Item it = world.dropItem(l, new ItemStack(m));
+        Item it = gameWorld().dropItem(l, new ItemStack(m));
         it.setVelocity(new Vector(0, 0, 0));
     }
 
@@ -668,8 +669,8 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
 
     private void spectate(Player p) {
         p.setGameMode(GameMode.SPECTATOR);
-        Location l = resources().waitingSpawn;
-        for (BwTeam t : resources().teams.values()) if (t.spawn != null) { l = t.spawn.clone().add(0, 15, 0); break; }
+        Location l = waiting;
+        for (BwTeam t : teams.values()) if (t.spawn != null) { l = t.spawn.clone().add(0, 15, 0); break; }
         p.teleport(l);
     }
 
@@ -685,24 +686,22 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         p.setFallDistance(0);
         p.getActivePotionEffects().forEach(e -> p.removePotionEffect(e.getType()));
         String how = killer != null ? " <gray>was killed by " + killer.getName() : " <gray>died";
-        if (t.bedAlive) {
+        if (teamBedAlive(t)) {
             broadcast(t.tag() + p.getName() + how + ".");
             p.setGameMode(GameMode.SPECTATOR);
             p.teleport(t.spawn.clone().add(0, 10, 0));
             p.showTitle(Title.title(MM.deserialize("<red><bold>YOU DIED"), MM.deserialize("<gray>Respawning in 5s"),
                     Title.Times.times(Duration.ZERO, Duration.ofSeconds(4), Duration.ofMillis(500))));
-            resources().trackTask(Bukkit.getScheduler().runTaskLater(this, () -> {
-                if (state == State.PLAYING && p.isOnline() && ownsMatchPlayer(p.getUniqueId())
-                        && t.alive.contains(p.getUniqueId()) && matchController != null
-                        && matchController.canRespawn(p.getUniqueId())) {
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (state == State.PLAYING && p.isOnline() && teamAlive(t).contains(p.getUniqueId())
+                        && matchController != null && matchController.canRespawn(p.getUniqueId())) {
                     giveStarter(p, t);
                     p.setGameMode(GameMode.SURVIVAL);
                     p.teleport(t.spawn);
                 }
-            }, 100L));
+            }, 100L);
         } else {
             broadcast(t.tag() + p.getName() + how + ". <red><bold>FINAL KILL");
-            t.alive.remove(p.getUniqueId());
             if (matchController != null) matchController.eliminate(p.getUniqueId());
             else gameplayState.eliminate(p.getUniqueId());
             spectate(p);
@@ -713,7 +712,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
     private void checkWin() {
         if (state != State.PLAYING) return;
         List<BwTeam> left = new ArrayList<>();
-        for (BwTeam t : resources().teams.values()) if (!t.alive.isEmpty()) left.add(t);
+        for (BwTeam t : teams.values()) if (!teamAlive(t).isEmpty()) left.add(t);
         if (left.size() <= 1) end(left.isEmpty() ? null : left.get(0));
     }
 
@@ -728,11 +727,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
             p.showTitle(Title.title(MM.deserialize(title), MM.deserialize("<gray>Returning to lobby..."),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(6), Duration.ofSeconds(1))));
         }
-        final String endingSession = activeSessionId;
-        resources().trackTask(Bukkit.getScheduler().runTaskLater(this, () -> {
-            if (activeSessionId == null || !activeSessionId.equals(endingSession)
-                    || state != State.ENDING || arenaRuntime == null
-                    || !arenaRuntime.sessionId().equals(endingSession)) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> {
             for (UUID id : new HashSet<>(players())) {
                 Player p = Bukkit.getPlayer(id);
                 if (p == null) continue;
@@ -741,23 +736,19 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                     if (lobbyWorld != null) p.teleport(lobbyWorld.getSpawnLocation());
                 } else connect(p, getConfig().getString("lobby-server", "lobby"));
             }
-            for (BwTeam team : resources().teams.values()) {
-                team.alive.clear();
-                team.bedAlive = true;
-                team.active = false;
-            }
             if (arenaRuntime != null) arenaRuntime.resetForNextRound();
             else if (matchController != null) matchController.resetForNextRound();
             else if (gameplayState != null) gameplayState.resetForNextRound();
             if (matchSessionRegistry != null) {
                 matchSessionRegistry.close(activeSessionId);
                 matchSessionRegistry.create(activeSessionId, world.getName(), maxPlayers());
-                arenaRuntime = new BedwarsArenaRuntime(activeSessionId, world.getName(), matchController, resources());
+                arenaRuntime = new BedwarsArenaRuntime(activeSessionId, world.getName(), matchController);
+                arenaRuntime.attachResources(new BedwarsArenaResources(activeSessionId, world));
                 matchSessionRegistry.attachArenaRuntime(activeSessionId, arenaRuntime);
             }
             state = State.WAITING;
             matchStartedAt = null;
-        }, 200L));
+        }, 200L);
     }
 
     // ---------- blocks ----------
@@ -785,7 +776,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
     private BwTeam bedOwner(Block b) {
         BwTeam best = null;
         double bd = 3;
-        for (BwTeam t : resources().teams.values()) {
+        for (BwTeam t : teams.values()) {
             if (t.bed == null) continue;
             double d = t.bed.getBlock().getLocation().distanceSquared(b.getLocation());
             if (d <= bd) { bd = d; best = t; }
@@ -811,13 +802,12 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
                 p.sendMessage(MM.deserialize("<red>You can't break your own bed."));
                 return;
             }
-            if (!owner.active) return;
+            if (!teamActive(owner)) return;
             e.setCancelled(false);
-            owner.bedAlive = false;
             if (matchController != null) matchController.destroyBed(owner.name);
             else gameplayState.destroyBed(owner.name);
             broadcast("<gray>" + owner.label() + " Bed <gray>was destroyed by " + mine.tag() + p.getName());
-            for (UUID id : owner.alive) {
+            for (UUID id : teamAlive(owner)) {
                 Player o = Bukkit.getPlayer(id);
                 if (o != null) o.showTitle(Title.title(MM.deserialize("<red><bold>BED DESTROYED"), MM.deserialize("<gray>You will no longer respawn"),
                         Title.Times.times(Duration.ZERO, Duration.ofSeconds(3), Duration.ofMillis(500))));
@@ -842,7 +832,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
             e.setCancelled(true);
             ItemStack hand = e.getItemInHand();
             hand.setAmount(hand.getAmount() - 1);
-            TNTPrimed tnt = world.spawn(b.getLocation().add(0.5, 0, 0.5), TNTPrimed.class);
+            TNTPrimed tnt = gameWorld().spawn(b.getLocation().add(0.5, 0, 0.5), TNTPrimed.class);
             tnt.setFuseTicks(50);
             tnt.setSource(p);
             return;
@@ -896,7 +886,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         if (!ownsMatchWorld(p.getWorld()) || !ownsMatchPlayer(p.getUniqueId())) return;
         if (e.getTo().getY() >= getConfig().getDouble("void-y", 0)) return;
         if (state == State.PLAYING && teamOf(p.getUniqueId()) != null && p.getGameMode() != GameMode.SPECTATOR) handleDeath(p);
-        else if (p.getGameMode() != GameMode.SPECTATOR) p.teleport(resources().waitingSpawn);
+        else if (p.getGameMode() != GameMode.SPECTATOR) p.teleport(waiting);
     }
 
     @EventHandler
@@ -911,7 +901,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
 
     @EventHandler
     public void onNpc(PlayerInteractEntityEvent e) {
-        if (!ownsMatchWorld(e.getPlayer().getWorld()) || !ownsMatchPlayer(e.getPlayer().getUniqueId()) || !resources().shopNpcIds.contains(e.getRightClicked().getUniqueId())) return;
+        if (!ownsMatchWorld(e.getPlayer().getWorld()) || !ownsMatchPlayer(e.getPlayer().getUniqueId()) || (arenaRuntime == null || arenaRuntime.resources() == null || !arenaRuntime.resources().isShopEntity(e.getRightClicked().getUniqueId()))) return;
         e.setCancelled(true);
         if (e.getHand() != EquipmentSlot.HAND) return;
         if (teamOf(e.getPlayer().getUniqueId()) != null) openShop(e.getPlayer());
@@ -951,12 +941,7 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         p.getInventory().removeItem(new ItemStack(s.cost(), s.price()));
         if (s.armor() != null) {
             if (arenaRuntime != null) arenaRuntime.setArmorTier(p.getUniqueId(), s.armor());
-            gameplayState.setArmorTier(p.getUniqueId(), switch (s.armor()) {
-                case "CHAINMAIL" -> 1;
-                case "IRON" -> 2;
-                case "DIAMOND" -> 3;
-                default -> throw new IllegalArgumentException("Unknown armor tier: " + s.armor());
-            });
+            gameplayState.setArmorTier(p.getUniqueId(), s.armor());
             p.getInventory().setLeggings(new ItemStack(Material.valueOf(s.armor() + "_LEGGINGS")));
             p.getInventory().setBoots(new ItemStack(Material.valueOf(s.armor() + "_BOOTS")));
         } else {
@@ -986,9 +971,9 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
         List<String> lines = new ArrayList<>();
         lines.add("");
         if (state == State.PLAYING || state == State.ENDING) {
-            for (BwTeam t : resources().teams.values()) {
-                if (!t.active) continue;
-                String status = t.bedAlive ? "<green>\u2714" : !t.alive.isEmpty() ? "<yellow>" + t.alive.size() : "<red>\u2718";
+            for (BwTeam t : teams.values()) {
+                if (!teamActive(t)) continue;
+                String status = teamBedAlive(t) ? "<green>\u2714" : !teamAlive(t).isEmpty() ? "<yellow>" + teamAlive(t).size() : "<red>\u2718";
                 lines.add(t.label() + " <white>" + status);
             }
         } else {
@@ -1004,21 +989,21 @@ public final class Bedwars extends JavaPlugin implements Listener, CommandExecut
     }
 
     private void updateBoard(Player p, List<String> lines) {
-        Scoreboard sb = resources().scoreboards.computeIfAbsent(p.getUniqueId(), id -> {
+        BedwarsArenaResources resources = arenaRuntime == null ? null : arenaRuntime.resources();
+        Scoreboard sb = resources == null ? null : resources.scoreboard(p.getUniqueId());
+        if (sb == null) {
             Scoreboard s = Bukkit.getScoreboardManager().getNewScoreboard();
             Objective o = s.registerNewObjective("bw", Criteria.DUMMY, MM.deserialize("<gold><bold>BEDWARS"));
             o.setDisplaySlot(DisplaySlot.SIDEBAR);
-            resources().assignScoreboard(p, s);
-            return s;
-        });
+            p.setScoreboard(s);
+            resources.putScoreboard(p.getUniqueId(), s);
+            sb = s;
+        }
         Objective o = sb.getObjective("bw");
         if (o == null) return;
         for (int i = 0; i < 15; i++) {
             String entry = "\u00a7" + Integer.toHexString(i) + "\u00a7r";
-            if (i >= lines.size()) {
-                o.getScore(entry).resetScore();
-                continue;
-            }
+            if (i >= lines.size()) { sb.resetScores(entry); continue; }
             org.bukkit.scoreboard.Team t = sb.getTeam("l" + i);
             if (t == null) { t = sb.registerNewTeam("l" + i); t.addEntry(entry); }
             t.prefix(MM.deserialize(lines.get(i)));

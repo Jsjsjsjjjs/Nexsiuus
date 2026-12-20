@@ -3,7 +3,7 @@
 **Snapshot date:** 2026-12-20  
 **Project version:** `dev.nexus:nexus-network:2.0.0`  
 **Topology:** one Paper server; eight plugins in the default Maven reactor.  
-**Current engineering phase:** Phase 5 — BedWars and Minigames live multi-instance gameplay migration.
+**Current engineering phase:** Phase 5 — BedWars and Minigames live multi-instance gameplay migration. Pass 69 also advanced Phase 1 by adding metadata for all eight FFA maps.
 
 ## What this pack contains
 
@@ -14,8 +14,6 @@
 - `VALIDATION_REPORT.md`: checks actually executed for this snapshot, plus checks not possible in this environment.
 
 ## Current state — read before changing code
-
-The 20 December update added metadata for all eight FFA maps, wired FFA to consume runtime-registry spawn metadata, and added a CI contract test. The importer already contains backup/restore. See `docs/IMPLEMENTATION_UPDATE_2026-12-20.md`.
 
 BedWars has a reusable multi-arena coordinator and session-attached `BedwarsArenaRuntime`. The active `Bedwars.java` adapter has been migrated for player/team roster, armor tier, combat attribution, match controller, player lifecycle and placed-block ownership. However, the active Bukkit adapter still has one configured live arena and adapter-global Bukkit presentation/runtime resources. The project is **not** yet accepted as supporting simultaneous independent live BedWars matches.
 
@@ -35,7 +33,7 @@ Minigames has isolated state models, a session registry and a coordinator founda
 
 The Python regression suite was executed in batches: 26 tests passed in one batch and the world-template copier test passed separately (27 total). Eight applicable structural validators passed; `validate_backend_registry.py` was skipped because no operator-generated backend registry exists in the source snapshot. Python `compileall` passed. The dependency-free BedWars core classes, including `BedwarsArenaRuntime`, compiled with JDK 21. Maven is not installed in this environment, so the full Paper plugin reactor was not built. No live Paper server test was performed.
 
-The static installer preflight now reports **17/17 source/config indicators** after FFA metadata and importer backup/restore checks were corrected. This is not production acceptance: BedWars and Minigames live adapters still use one active match/world per module, and FFA spawn pads require in-game inspection.
+The static installer acceptance preflight reports **14/17** after Pass 69. Remaining static blockers are the requested Practice kit catalogue and BedWars/Minigames live instance integration; see `LATEST_KNOWLEDGE.md`. Do not describe acceptance as complete.
 
 ## Working rules
 

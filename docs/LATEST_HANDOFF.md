@@ -3,41 +3,43 @@
 **Snapshot date:** 2026-12-20  
 **Project version:** `dev.nexus:nexus-network:2.0.0`  
 **Topology:** one Paper server; eight plugins in the default Maven reactor.  
-**Current engineering state:** source and static validation are present; production acceptance remains open.
+**Current engineering phase:** Phase 5 — BedWars and Minigames live multi-instance gameplay migration.
 
-Read `IMPLEMENTATION_UPDATE_2026-12-20.md` and `FINAL_ENGINEERING_REPORT_2026-12-20.md` for the latest implementation results and remaining blockers. The checked-in source is authoritative; older pass changelogs are historical records and may describe narrower states.
+## What this pack contains
 
-## Architecture
+- `NEXUS_PROJECT_LATEST.zip`: complete source snapshot of the latest project tree, including plugins, maps, configs, scripts, tests, CI and project documentation.
+- `LATEST_KNOWLEDGE.md`: current architecture, implementation facts, known gaps and operational boundaries.
+- `MEMORY_CONTEXT.md`: durable continuation instructions and project constraints for a new chat/branch.
+- `IMPLEMENTATION_PACK_INDEX.md`: source/module inventory and where implementation work lives.
+- `VALIDATION_REPORT.md`: checks actually executed for this snapshot, plus checks not possible in this environment.
 
-The default Maven reactor contains `lobby`, `practice`, `bedwars`, `minigames`, `aim-trainer`, `ffa`, `parkour`, and `map-importer`. Java release is 21 and the declared Paper API is 1.21.11. The optional legacy proxy profile is not part of the default single-server build.
+## Current state — read before changing code
 
-## Verified in this handoff
+BedWars has a reusable multi-arena coordinator and session-attached `BedwarsArenaRuntime`. The active `Bedwars.java` adapter has been migrated for player/team roster, armor tier, combat attribution, match controller, player lifecycle and placed-block ownership. However, the active Bukkit adapter still has one configured live arena and adapter-global Bukkit presentation/runtime resources. The project is **not** yet accepted as supporting simultaneous independent live BedWars matches.
 
-- Full Python unittest discovery: 15 passed.
-- Repository validation suite, including the new FFA metadata contract: passed.
-- Static installer preflight: 17/17 source/config indicators passed; this is not proof of live multi-match gameplay.
-- Eight FFA maps now have 70 provisional metadata spawn points; FFA reads active-map metadata when explicit spawn overrides are absent.
-- Map Importer already includes timestamped ZIP backup and staged path-safe restore.
-- Python compile checks, Node syntax checks, shell syntax checks, YAML parsing, and Maven POM XML parsing passed.
-- JDK 21 is available.
+Minigames has isolated state models, a session registry and a coordinator foundation, but its live event handlers still require equivalent per-session runtime extraction and routing. Do not infer production multi-instance support from coordinator/state tests alone.
 
-## Build gate still open
+## Immediate next engineering work
 
-Maven was unavailable in this environment and its installation attempt timed out. No claim is made that the Paper plugin reactor compiled. Run the checked-in GitHub Actions workflow; it installs Java 21 and executes `mvn clean verify`, then packages all eight JARs if successful.
+1. Continue BedWars extraction: put Bukkit team definitions/state, world handles, scoreboards, NPC/shop entities, generator tasks, countdown tasks and other arena resources behind a session-owned Paper runtime.
+2. Change every BedWars event/command/task path to resolve the owning session by player or world. Do not use a singleton `activeSessionId` as the routing authority for all arenas.
+3. Add lifecycle cleanup for tasks, entities, scoreboards, players and world resources on finish/release; make round reset deterministic and isolated.
+4. Connect queue/matchmaking to actual runtime provisioning and live event dispatch, not only the pure coordinator API.
+5. Apply the same live-runtime migration to Minigames.
+6. Run the full Maven reactor on a build host with Maven 3.9+, JDK 21 and Paper/WorldEdit repository access; fix all compile failures before claiming a plugin build.
+7. Perform live Paper validation only after source/build work is ready. Manual server checks are not a reason to stop source implementation.
 
-## Production blockers
+## Validation honesty
 
-- FFA spawn coordinates are provisional and require in-game inspection (Voidlands especially).
-- BedWars and Minigames coordinator/session foundations exist, but active Bukkit adapters still have singleton live match/world state; simultaneous independent matches are not accepted.
-- BedWars and Minigames have session/coordinator foundations, but their active Bukkit adapters still contain singleton match/world state. Concurrent live matches are not accepted.
-- Live Paper/WorldEdit, database, proxy/network and gameplay tests remain outstanding.
+The Python regression suite was executed in batches: 26 tests passed in one batch and the world-template copier test passed separately (27 total). Eight applicable structural validators passed; `validate_backend_registry.py` was skipped because no operator-generated backend registry exists in the source snapshot. Python `compileall` passed. The dependency-free BedWars core classes, including `BedwarsArenaRuntime`, compiled with JDK 21. Maven is not installed in this environment, so the full Paper plugin reactor was not built. No live Paper server test was performed.
 
-See `docs/IMPLEMENTATION_UPDATE_2026-12-20.md`, `GITHUB_ACTIONS_BUILD_GUIDE.md`, and `docs/FINAL_ENGINEERING_REPORT_2026-12-20.md` and `docs/PHASE_COMPLETION_MATRIX.md` for details.
+The static installer acceptance preflight reports **12/17**. Known blockers are listed in `LATEST_KNOWLEDGE.md`; do not describe acceptance as complete.
 
 ## Working rules
 
-- Preserve the single-Paper-server architecture.
-- Continue actual source/build/test work; do not substitute status-only passes.
-- Never claim a successful Maven/Paper build unless the command actually passes.
-- Do not fabricate coordinates, loadouts, credentials, ports, or operator decisions.
-- Manual/live-server checks are separate gates, not a reason to stop source/build work.
+- Implement actual source/build/test changes; do not substitute status-only passes.
+- Skip only checks that genuinely require a live/manual environment and continue implementing everything possible.
+- After a meaningful implementation batch, report a concise checklist and truthful validation results.
+- Preserve the single-Paper-server architecture. The optional legacy proxy profile is not the default deployment.
+- Never claim a successful Maven/Paper build unless it was actually run and passed.
+- Treat the checked-in source as authoritative; historical pass notes can be stale or narrower than the current state.

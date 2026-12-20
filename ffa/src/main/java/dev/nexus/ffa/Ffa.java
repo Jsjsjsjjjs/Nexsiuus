@@ -197,61 +197,13 @@ public final class Ffa extends JavaPlugin implements Listener, CommandExecutor {
     }
 
     private List<Location> spawns() {
-        List<Location> configured = new ArrayList<>();
+        List<Location> out = new ArrayList<>();
         World selected = activeWorld();
-        for (String value : getConfig().getStringList("spawns")) {
-            Location location = parse(value);
-            if (location != null && (selected == null || location.getWorld().equals(selected))) configured.add(location);
+        for (String s : getConfig().getStringList("spawns")) {
+            Location l = parse(s);
+            if (l != null && (selected == null || l.getWorld().equals(selected))) out.add(l);
         }
-        // Explicit operator-configured spawns always win. Otherwise consume the
-        // verified map-importer metadata, translating schematic-relative points
-        // by the same offset used for the imported world's spawn location.
-        if (!configured.isEmpty() || selected == null) return configured;
-        List<Location> metadataSpawns = metadataSpawns(selected);
-        return metadataSpawns.isEmpty() ? List.of(selected.getSpawnLocation()) : metadataSpawns;
-    }
-
-    private List<Location> metadataSpawns(World selected) {
-        File registryFile = new File(Bukkit.getWorldContainer(),
-                getConfig().getString("runtime-registry", "maps/generated/runtime-map-registry.yml"));
-        if (!registryFile.isFile()) return List.of();
-        YamlConfiguration registry = YamlConfiguration.loadConfiguration(registryFile);
-        for (Map<?, ?> row : registry.getMapList("maps")) {
-            Object category = row.get("category"), worldName = row.get("world"), rawMetadata = row.get("metadata");
-            if (category == null || !"ffa".equalsIgnoreCase(category.toString())
-                    || worldName == null || !selected.getName().equalsIgnoreCase(worldName.toString())
-                    || !(rawMetadata instanceof Map<?, ?> metadata)) continue;
-            Object rawSpawns = metadata.get("spawns");
-            if (!(rawSpawns instanceof List<?> points) || points.isEmpty()) return List.of();
-            List<double[]> coordinates = new ArrayList<>();
-            for (Object point : points) {
-                if (!(point instanceof List<?> values) || values.size() < 3) continue;
-                if (!(values.get(0) instanceof Number x) || !(values.get(1) instanceof Number y)
-                        || !(values.get(2) instanceof Number z)) continue;
-                double px = x.doubleValue(), py = y.doubleValue(), pz = z.doubleValue();
-                if (!Double.isFinite(px) || !Double.isFinite(py) || !Double.isFinite(pz)) continue;
-                coordinates.add(new double[]{px, py, pz,
-                        values.size() > 3 && values.get(3) instanceof Number yaw ? yaw.doubleValue() : 0.0,
-                        values.size() > 4 && values.get(4) instanceof Number pitch ? pitch.doubleValue() : 0.0});
-            }
-            if (coordinates.isEmpty()) return List.of();
-            Object rawOrigin = row.get("paste-origin");
-            if (!(rawOrigin instanceof List<?> origin) || origin.size() < 3
-                    || !(origin.get(0) instanceof Number originX)
-                    || !(origin.get(1) instanceof Number originY)
-                    || !(origin.get(2) instanceof Number originZ)) {
-                getLogger().warning("FFA metadata for " + selected.getName() + " has no valid importer paste-origin; using world spawn.");
-                return List.of(selected.getSpawnLocation());
-            }
-            double dx = originX.doubleValue(), dy = originY.doubleValue(), dz = originZ.doubleValue();
-            List<Location> result = new ArrayList<>(coordinates.size());
-            for (double[] point : coordinates) {
-                result.add(new Location(selected, point[0] + dx, point[1] + dy, point[2] + dz,
-                        (float) point[3], (float) point[4]));
-            }
-            return result;
-        }
-        return List.of();
+        return out;
     }
 
     /** Picks the candidate spawn that is farthest from every other player, then lifts it out of any blocks. */

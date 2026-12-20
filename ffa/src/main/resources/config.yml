@@ -23,9 +23,10 @@ combat-seconds: 10        # leaving this soon after a hit counts as a death for 
 kit:
   items: [IRON_SWORD, BOW, "ARROW:16", "GOLDEN_APPLE:2", "COOKED_BEEF:16"]
   armor: {helmet: IRON_HELMET, chestplate: IRON_CHESTPLATE, leggings: IRON_LEGGINGS, boots: IRON_BOOTS}
-# Optional overrides: "world,x,y,z,yaw,pitch". When empty, FFA reads the active map's
-# verified runtime-registry metadata spawn points and translates them to the imported world origin.
+# "world,x,y,z,yaw,pitch" - add in game with /ffa addspawn
 spawns: []
+# Add safe player spawn points in each map with /ffa addspawn while standing at the desired location.
+# Existing entries are filtered by active-world, so one list can hold points from every map.
 
 # Player-selectable FFA rulesets. Players using different modes cannot damage one another.
 default-mode: sword

@@ -1,5 +1,6 @@
 {
-  "type": "ffa",
+  "schema-version": 1,
+  "map-id": "ffa_neon_district",
   "size": [
     121,
     52,
@@ -7,69 +8,48 @@
   ],
   "spawns": [
     [
-      60.5,
-      22.0,
-      60.5,
-      0.0,
-      0.0
+      82.5,
+      11.0,
+      60.5
     ],
     [
-      28.5,
-      33.0,
-      28.5,
-      0.0,
-      0.0
-    ],
-    [
-      92.5,
-      27.0,
-      28.5,
-      0.0,
-      0.0
-    ],
-    [
-      28.5,
-      29.0,
-      92.5,
-      0.0,
-      0.0
-    ],
-    [
-      92.5,
-      36.0,
-      92.5,
-      0.0,
-      0.0
+      76.1,
+      10.0,
+      76.1
     ],
     [
       60.5,
-      24.0,
-      24.5,
-      0.0,
-      0.0
+      11.0,
+      82.5
     ],
     [
-      24.5,
-      28.0,
-      60.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      76.1
     ],
     [
-      96.5,
-      31.0,
-      60.5,
-      0.0,
-      0.0
+      38.5,
+      11.0,
+      60.5
+    ],
+    [
+      44.9,
+      10.0,
+      44.9
     ],
     [
       60.5,
-      25.0,
-      96.5,
-      0.0,
-      0.0
+      11.0,
+      38.5
+    ],
+    [
+      76.1,
+      10.0,
+      44.9
     ]
   ],
-  "operator-review-required": true,
-  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+  "coordinate-space": "schematic-relative",
+  "spawn-source": "maps/tools/build_ffa_maps.py authored geometry",
+  "operator-verification-required": true,
+  "spawn-placement-note": "on the base floor or raised crosswalk surface, avoiding building footprints"
 }

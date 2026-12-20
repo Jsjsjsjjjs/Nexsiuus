@@ -114,7 +114,11 @@ def main():
             if module == "bedwars":
                 compile_sources.append(str(ROOT / module / "src/main/java" / Path(*package.split(".")) / "BedwarsMatchController.java"))
                 compile_sources.append(str(ROOT / module / "src/main/java" / Path(*package.split(".")) / "BedwarsArenaRuntime.java"))
-                compile_sources.append(str(ROOT / module / "src/main/java" / Path(*package.split(".")) / "BedwarsArenaResourceOwner.java"))
+                stub_dir = tmp / "dev/nexus/bedwars"
+                stub_dir.mkdir(parents=True)
+                stub = stub_dir / "BedwarsArenaResources.java"
+                stub.write_text("package dev.nexus.bedwars; public final class BedwarsArenaResources { public String sessionId(){return \"match_one\";} public String worldName(){return \"world_one\";} public void close(){} }")
+                compile_sources.append(str(stub))
             subprocess.run(["javac", "-d", str(classes), *compile_sources], check=True)
             subprocess.run(["java", "-cp", str(classes), f"{package}.RegistryHarness"], check=True)
     print("2/2 registry harnesses passed")

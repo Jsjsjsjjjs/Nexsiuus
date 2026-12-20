@@ -1,5 +1,6 @@
 {
-  "type": "ffa",
+  "schema-version": 1,
+  "map-id": "ffa_netherforge",
   "size": [
     121,
     52,
@@ -7,69 +8,48 @@
   ],
   "spawns": [
     [
-      60.5,
-      19.0,
-      60.5,
-      0.0,
-      0.0
+      80.8,
+      10.0,
+      68.9
     ],
     [
-      85.5,
-      12.0,
-      60.5,
-      0.0,
-      0.0
+      68.9,
+      10.0,
+      80.8
     ],
     [
-      35.5,
-      12.0,
-      60.5,
-      0.0,
-      0.0
+      52.1,
+      10.0,
+      80.8
     ],
     [
-      60.5,
-      12.0,
-      85.5,
-      0.0,
-      0.0
+      40.2,
+      10.0,
+      68.9
     ],
     [
-      60.5,
-      12.0,
-      35.5,
-      0.0,
-      0.0
+      40.2,
+      10.0,
+      52.1
     ],
     [
-      85.5,
-      31.0,
-      85.5,
-      0.0,
-      0.0
+      52.1,
+      10.0,
+      40.2
     ],
     [
-      35.5,
-      31.0,
-      35.5,
-      0.0,
-      0.0
+      68.9,
+      10.0,
+      40.2
     ],
     [
-      85.5,
-      31.0,
-      35.5,
-      0.0,
-      0.0
-    ],
-    [
-      35.5,
-      31.0,
-      85.5,
-      0.0,
-      0.0
+      80.8,
+      10.0,
+      52.1
     ]
   ],
-  "operator-review-required": true,
-  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+  "coordinate-space": "schematic-relative",
+  "spawn-source": "maps/tools/build_ffa_maps.py authored geometry",
+  "operator-verification-required": true,
+  "spawn-placement-note": "on the base floor between the radius-18/34 rings and offset from the eight radial bridges"
 }

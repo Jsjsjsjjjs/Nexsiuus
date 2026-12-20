@@ -1,5 +1,6 @@
 {
-  "type": "ffa",
+  "schema-version": 1,
+  "map-id": "ffa_frostfall",
   "size": [
     121,
     52,
@@ -7,69 +8,48 @@
   ],
   "spawns": [
     [
-      60.5,
-      11.0,
-      60.5,
-      0.0,
-      0.0
+      82.5,
+      10.0,
+      60.5
     ],
     [
-      26.5,
-      9.0,
-      27.5,
-      0.0,
-      0.0
-    ],
-    [
-      93.5,
-      9.0,
-      26.5,
-      0.0,
-      0.0
-    ],
-    [
-      26.5,
-      9.0,
-      93.5,
-      0.0,
-      0.0
-    ],
-    [
-      93.5,
-      9.0,
-      94.5,
-      0.0,
-      0.0
+      76.1,
+      10.0,
+      76.1
     ],
     [
       60.5,
-      25.0,
-      26.5,
-      0.0,
-      0.0
+      10.0,
+      82.5
     ],
     [
-      26.5,
-      25.0,
-      60.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      76.1
     ],
     [
-      94.5,
-      25.0,
-      60.5,
-      0.0,
-      0.0
+      38.5,
+      10.0,
+      60.5
+    ],
+    [
+      44.9,
+      10.0,
+      44.9
     ],
     [
       60.5,
-      25.0,
-      94.5,
-      0.0,
-      0.0
+      10.0,
+      38.5
+    ],
+    [
+      76.1,
+      10.0,
+      44.9
     ]
   ],
-  "operator-review-required": true,
-  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+  "coordinate-space": "schematic-relative",
+  "spawn-source": "maps/tools/build_ffa_maps.py authored geometry",
+  "operator-verification-required": true,
+  "spawn-placement-note": "on the base floor just outside the central radius-20 snow platform"
 }

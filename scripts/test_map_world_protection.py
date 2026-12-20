@@ -20,7 +20,7 @@ for rule in ("DO_DAYLIGHT_CYCLE", "DO_WEATHER_CYCLE", "DO_MOB_SPAWNING", "MOB_GR
     assert rule in importer
 assert "protect-blocks: true" in config
 # Gameplay plugins explicitly opt valid mechanics back in after the global LOWEST-priority guard.
-assert "e.setCancelled(false);" in bedwars and "owner.bedAlive = false" in bedwars
+assert "e.setCancelled(false);" in bedwars and "matchController.destroyBed(owner.name);" in bedwars and "teamBedAlive(BwTeam team)" in bedwars
 # Normal BedWars block placement must explicitly override the map importer's LOWEST guard
 # after participant/state/build-height validation; TNT remains custom-handled and cancelled.
 place_start = bedwars.index("public void onPlace(BlockPlaceEvent e)")

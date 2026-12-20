@@ -31,7 +31,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
@@ -70,27 +69,24 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
     private MinigameMatchState gameplayState;
     private Instant matchStartedAt;
     private World world;
-    private MinigameArenaRuntime arenaRuntime;
     private ArenaWorldManager arenaWorldManager;
     private ArenaSessionAllocator arenaSessionAllocator;
     private MatchSessionRegistry matchSessionRegistry;
     private String activeSessionId;
+    private Location waiting;
     private String game;
-    private List<Location> spawns;
-    private Set<Material> floor;
-    private Set<UUID> players;
-    private Set<UUID> alive;
-    private Set<Block> pending;
-    private Map<UUID, Scoreboard> boards;
+    private final List<Location> spawns = new ArrayList<>();
+    private final Set<Material> floor = EnumSet.noneOf(Material.class);
+    private final Set<UUID> players = new LinkedHashSet<>();
+    private final Set<UUID> alive = new HashSet<>();
+    private final Set<Block> pending = new HashSet<>();
+    private final Map<UUID, Scoreboard> boards = new HashMap<>();
     private BukkitRunnable countdownTask;
     private int countdownLeft;
-
-    private Location waiting() { return arenaRuntime == null ? null : arenaRuntime.waiting(); }
 
     @Override
     public void onDisable() {
         if (countdownTask != null) countdownTask.cancel();
-        if (arenaRuntime != null) arenaRuntime.cleanup();
         if (matchSessionRegistry != null) matchSessionRegistry.closeAll();
     }
 
@@ -122,13 +118,8 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
         }
         setupWorld();
         if (!isEnabled() || world == null) return;
-        arenaRuntime = new MinigameArenaRuntime(getConfig().getString("match-api.match-id", "minigames-default").trim().isEmpty() ? "minigames-default" : getConfig().getString("match-api.match-id", "minigames-default").trim());
-        arenaRuntime.world(world);
-        spawns = arenaRuntime.spawns(); floor = arenaRuntime.floor(); players = arenaRuntime.players();
-        alive = arenaRuntime.alive(); pending = arenaRuntime.pending(); boards = arenaRuntime.boards();
-        Location waiting = loc(getConfig().getString("waiting-spawn"));
+        waiting = loc(getConfig().getString("waiting-spawn"));
         if (waiting == null) waiting = world.getSpawnLocation();
-        arenaRuntime.waiting(waiting);
         for (String s : getConfig().getStringList("spawns")) {
             Location l = loc(s);
             if (l != null) spawns.add(l);
@@ -167,9 +158,9 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
             return;
         }
         startMatchHeartbeat();
-        arenaRuntime.track(new BukkitRunnable() {
+        new BukkitRunnable() {
             @Override public void run() { refreshBoards(); }
-        }.runTaskTimer(this, 20L, 20L));
+        }.runTaskTimer(this, 20L, 20L);
     }
 
     // Publishes this single-match backend to the NEXUS website registry.
@@ -210,7 +201,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
         final URI uri;
         try { uri = URI.create(endpoint.replaceAll("/+$", "") + "/api/internal/matches/heartbeat"); }
         catch (IllegalArgumentException ex) { getLogger().warning("Invalid match-api.url: " + ex.getMessage()); return; }
-        arenaRuntime.track(new BukkitRunnable() {
+        new BukkitRunnable() {
             @Override public void run() {
                 String lifecycle = state.name();
                 if (lifecycle.equals("ENDING")) lifecycle = "ENDING";
@@ -226,7 +217,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
                     if (response.statusCode() >= 400) getLogger().warning("Match heartbeat rejected with HTTP " + response.statusCode());
                 }).exceptionally(error -> { getLogger().warning("Match heartbeat failed: " + error.getMessage()); return null; });
             }
-        }.runTaskTimer(this, 20L, 600L));
+        }.runTaskTimer(this, 20L, 600L);
         getLogger().info("Live match heartbeat enabled for " + matchId + " (" + backend + ").");
     }
 
@@ -371,7 +362,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
         players.add(p.getUniqueId());
         gameplayState.join(p.getUniqueId());
         p.setGameMode(GameMode.ADVENTURE);
-        p.teleport(waiting());
+        p.teleport(waiting);
         broadcast("<gray>" + p.getName() + " <yellow>joined <gray>(" + players.size() + "/" + getConfig().getInt("max-players", 16) + ")");
         if (state == State.WAITING && players.size() >= getConfig().getInt("min-players", 2)) startCountdown();
     }
@@ -380,7 +371,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
     public void onQuit(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
         if (!getConfig().getBoolean("single-server-mode", false)) e.quitMessage(null);
-        if (arenaRuntime != null) arenaRuntime.releaseBoard(e.getPlayer());
+        boards.remove(id);
         if (matchSessionRegistry != null) matchSessionRegistry.leave(id);
         if (state == State.WAITING || state == State.STARTING) {
             if (gameplayState != null) gameplayState.leave(id);
@@ -405,7 +396,6 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
         countdownLeft = getConfig().getInt("countdown", 15);
         countdownTask = new BukkitRunnable() {
             @Override public void run() {
-                if (arenaRuntime == null || !arenaRuntime.sessionId().equals(activeSessionId) || state != State.STARTING) { cancel(); return; }
                 if (countdownLeft <= 0) { cancel(); startGame(); return; }
                 if (countdownLeft <= 5 || countdownLeft % 10 == 0) {
                     for (UUID id : players) {
@@ -418,7 +408,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
                 countdownLeft--;
             }
         };
-        arenaRuntime.track(countdownTask.runTaskTimer(this, 0L, 20L));
+        countdownTask.runTaskTimer(this, 0L, 20L);
     }
 
     @Override
@@ -507,12 +497,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
             p.showTitle(Title.title(MM.deserialize(t), MM.deserialize("<gray>Returning to lobby..."),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(6), Duration.ofSeconds(1))));
         }
-        final String endingSession = activeSessionId;
-        final MinigameArenaRuntime endingRuntime = arenaRuntime;
-        final BukkitTask[] endTaskHolder = new BukkitTask[1];
-        BukkitTask endTask = Bukkit.getScheduler().runTaskLater(this, () -> {
-            try {
-            if (endingRuntime == null || endingRuntime.isClosed() || !endingRuntime.sessionId().equals(endingSession) || !endingSession.equals(activeSessionId) || state != State.ENDING) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> {
             for (UUID id : new HashSet<>(players)) {
                 Player p = Bukkit.getPlayer(id);
                 if (p == null) continue;
@@ -528,36 +513,11 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
             if (matchSessionRegistry != null) {
                 matchSessionRegistry.close(activeSessionId);
                 matchSessionRegistry.create(activeSessionId, world.getName(), getConfig().getInt("max-players", 16));
-                matchSessionRegistry.attachMatchState(activeSessionId, gameplayState);
+            matchSessionRegistry.attachMatchState(activeSessionId, gameplayState);
             }
-            // A closed match must never reuse its old Bukkit resources or task set.
-            endingRuntime.cleanup();
-            arenaRuntime = new MinigameArenaRuntime(endingSession);
-            arenaRuntime.world(world);
-            Location configuredWaiting = loc(getConfig().getString("waiting-spawn"));
-            arenaRuntime.waiting(configuredWaiting == null ? world.getSpawnLocation() : configuredWaiting);
-            // Restore immutable arena configuration into the fresh session runtime.
-            for (String configuredSpawn : getConfig().getStringList("spawns")) {
-                Location spawn = loc(configuredSpawn);
-                if (spawn != null) arenaRuntime.spawns().add(spawn);
-            }
-            if (arenaRuntime.spawns().isEmpty()) arenaRuntime.spawns().add(arenaRuntime.waiting());
-            for (String configuredFloor : getConfig().getStringList("floor-blocks")) {
-                Material material = Material.matchMaterial(configuredFloor);
-                if (material != null) arenaRuntime.floor().add(material);
-            }
-            spawns = arenaRuntime.spawns(); floor = arenaRuntime.floor(); players = arenaRuntime.players();
-            alive = arenaRuntime.alive(); pending = arenaRuntime.pending(); boards = arenaRuntime.boards();
-            arenaRuntime.track(new BukkitRunnable() {
-                @Override public void run() { refreshBoards(); }
-            }.runTaskTimer(this, 20L, 20L));
-            startMatchHeartbeat();
             state = State.WAITING;
             matchStartedAt = null;
-            } finally { endingRuntime.completed(endTaskHolder[0]); }
         }, 200L);
-        endTaskHolder[0] = endTask;
-        arenaRuntime.track(endTask);
     }
 
     @EventHandler
@@ -566,7 +526,7 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
         if (!ownsMatchWorld(p.getWorld()) || !ownsMatchPlayer(p.getUniqueId())) return;
         if (e.getTo().getY() < getConfig().getDouble("void-y", 40)) {
             if (state == State.PLAYING && alive.contains(p.getUniqueId())) eliminate(p);
-            else if (p.getGameMode() != GameMode.SPECTATOR) p.teleport(waiting());
+            else if (p.getGameMode() != GameMode.SPECTATOR) p.teleport(waiting);
             return;
         }
         if (state == State.PLAYING && game.equals("tntrun") && alive.contains(p.getUniqueId())) crumble(p);
@@ -578,20 +538,13 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
             for (double dz : new double[] {-0.3, 0.3}) {
                 Block b = l.clone().add(dx, -0.5, dz).getBlock();
                 if (floor.contains(b.getType()) && pending.add(b) && gameplayState.queueFloorBlock(blockKey(b))) {
-                    final MinigameArenaRuntime scheduledRuntime = arenaRuntime;
-                    final org.bukkit.scheduler.BukkitTask[] handle = new org.bukkit.scheduler.BukkitTask[1];
-                    handle[0] = Bukkit.getScheduler().runTaskLater(this, () -> {
-                        try {
-                            if (scheduledRuntime == null || scheduledRuntime.isClosed() || arenaRuntime != scheduledRuntime
-                                    || !scheduledRuntime.sessionId().equals(activeSessionId) || state != State.PLAYING) return;
-                            b.setType(Material.AIR);
-                            Block under = b.getRelative(0, -1, 0);
-                            if (under.getType() == Material.TNT) under.setType(Material.AIR);
-                            pending.remove(b);
-                            gameplayState.consumeFloorBlock(blockKey(b));
-                        } finally { scheduledRuntime.completed(handle[0]); }
+                    Bukkit.getScheduler().runTaskLater(this, () -> {
+                        b.setType(Material.AIR);
+                        Block under = b.getRelative(0, -1, 0);
+                        if (under.getType() == Material.TNT) under.setType(Material.AIR);
+                        pending.remove(b);
+                        gameplayState.consumeFloorBlock(blockKey(b));
                     }, 8L);
-                    scheduledRuntime.track(handle[0]);
                 }
             }
         }
@@ -641,7 +594,6 @@ public final class Minigames extends JavaPlugin implements Listener, CommandExec
             Player p = Bukkit.getPlayer(id);
             if (p == null) continue;
             Scoreboard sb = boards.computeIfAbsent(p.getUniqueId(), id -> {
-                arenaRuntime.captureOriginalBoard(p);
                 Scoreboard s = Bukkit.getScoreboardManager().getNewScoreboard();
                 Objective o = s.registerNewObjective("mg", Criteria.DUMMY, MM.deserialize("<gold><bold>" + gameName()));
                 o.setDisplaySlot(DisplaySlot.SIDEBAR);

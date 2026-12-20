@@ -13,7 +13,6 @@ source = ROOT / "bedwars/src/main/java/dev/nexus/bedwars/BedwarsMatchState.java"
 registry = ROOT / "bedwars/src/main/java/dev/nexus/bedwars/MatchSessionRegistry.java"
 controller = ROOT / "bedwars/src/main/java/dev/nexus/bedwars/BedwarsMatchController.java"
 runtime = ROOT / "bedwars/src/main/java/dev/nexus/bedwars/BedwarsArenaRuntime.java"
-resource_owner = ROOT / "bedwars/src/main/java/dev/nexus/bedwars/BedwarsArenaResourceOwner.java"
 harness = r'''
 import dev.nexus.bedwars.BedwarsMatchState;
 import dev.nexus.bedwars.MatchSessionRegistry;
@@ -57,6 +56,11 @@ with tempfile.TemporaryDirectory(prefix="nexus-bedwars-test-") as tmp:
     tmp = Path(tmp)
     h = tmp / "SessionStateCheck.java"
     h.write_text(harness, encoding="utf-8")
-    subprocess.run([JAVAC, "-d", str(tmp), str(source), str(controller), str(runtime), str(resource_owner), str(registry), str(h)], check=True)
+    # The pure-Java state harness stubs the Paper-facing resource adapter.
+    stub_dir = tmp / "dev/nexus/bedwars"
+    stub_dir.mkdir(parents=True)
+    stub = stub_dir / "BedwarsArenaResources.java"
+    stub.write_text("package dev.nexus.bedwars; public final class BedwarsArenaResources { public String sessionId(){return \"one\";} public String worldName(){return \"world_one\";} public void close(){} }")
+    subprocess.run([JAVAC, "-d", str(tmp), str(stub), str(source), str(controller), str(runtime), str(registry), str(h)], check=True)
     subprocess.run([JAVA, "-cp", str(tmp), "SessionStateCheck"], check=True)
 print("BedWars per-session state and registry lifecycle: PASS")

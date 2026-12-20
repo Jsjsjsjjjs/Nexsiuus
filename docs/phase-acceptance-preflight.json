@@ -47,7 +47,7 @@
       "phase": "P1",
       "check": "Importer backup/restore",
       "pass": true,
-      "detail": "timestamped ZIP backup and staged path-safe restore are implemented; restore refuses existing worlds"
+      "detail": "backup archive and safe restore-to-missing-world implementation present"
     },
     {
       "phase": "P2",
@@ -64,20 +64,20 @@
     {
       "phase": "P4",
       "check": "requested Practice kit definitions",
-      "pass": true,
-      "detail": "source indicator found"
+      "pass": false,
+      "detail": "not present / requires implementation"
     },
     {
       "phase": "P5",
-      "check": "BedWars arena/session coordinator foundation (live adapter remains single-match)",
-      "pass": true,
-      "detail": "source indicator found"
+      "check": "BedWars instance manager",
+      "pass": false,
+      "detail": "not present / requires implementation"
     },
     {
       "phase": "P5",
-      "check": "Minigames arena/session coordinator foundation (live adapter remains single-match)",
-      "pass": true,
-      "detail": "source indicator found"
+      "check": "Minigames instance manager",
+      "pass": false,
+      "detail": "not present / requires implementation"
     },
     {
       "phase": "P6",

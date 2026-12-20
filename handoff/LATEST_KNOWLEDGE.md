@@ -46,20 +46,22 @@ The live `Minigames.java` adapter still needs its event handlers, player/team/mo
 
 - **Lobby:** single-server routing, safe spawn handling, persistent tagged NPCs and menu/route validation. Lobby owns global join/quit messaging in single-server mode.
 - **Practice:** queue/challenge/duel lifecycle hardening, arena validation and JDBC lifecycle protection. Requested expanded kit definitions and isolated per-duel worlds remain incomplete.
-- **FFA:** configured map selection/rotation and multiple modes. All eight FFA maps now have provisional spawn metadata; the plugin reads active-map metadata through the importer runtime registry when config overrides are empty. Coordinates still need in-game inspection.
+- **FFA:** configured map selection/rotation and multiple modes. Map metadata coverage and live spawn verification still need work.
 - **Parkour:** explicit join/start/leave entrypoints; no automatic routing of every player into Parkour on the shared server.
-- **Map importer:** WorldEdit-backed import with manifest validation, dry-run, SHA-256 ledger, timestamped ZIP backup, staged path-safe restore, and backup-first opt-in replacement.
-- **Maps:** 15 schematic assets and manifest entries; metadata exists for BedWars/Parkour/Practice map definitions, but eight FFA entries still lack metadata according to acceptance preflight.
+- **Map importer:** WorldEdit-backed, explicit and non-destructive import with manifest validation, dry-run and SHA-256 import ledger. It refuses overwriting changed/untracked worlds. Backup/restore is not implemented.
+- **Maps:** 15 schematic assets and manifest entries. Pass 69 added schematic-relative candidate spawn metadata for all eight FFA maps, generated from the authored map-builder geometry. Spawn collision/headroom/fall-safety and balance still require live Paper verification.
 - **Database:** shared schema/migration foundation exists; end-to-end website/profile/leaderboard integration is not accepted as complete.
 - **Installer/CI:** Java 21/Maven 3.9+ build and staging scripts plus GitHub Actions workflows exist. Full Maven build is not verified in this environment.
 
 ## 4. Acceptance blockers (latest static preflight)
 
-`python installer/acceptance.py` reports **17/17 source/config indicators**. This is not a live acceptance score. Remaining blockers:
+`python installer/acceptance.py` reported **12/17**:
 
-1. BedWars and Minigames still have single-active-match Bukkit adapters; their coordinator/session foundations are not proof of concurrent live match routing.
-2. FFA spawn pads are provisional candidate coordinates; inspect each pasted map in-game, especially Voidlands.
-3. Full Java/Paper Maven compilation and live gameplay validation remain outstanding until GitHub Actions and a staging server run.
+1. Missing metadata for eight FFA maps: `ffa_colosseum`, `ffa_ashen_kingdom`, `ffa_voidlands`, `ffa_neon_district`, `ffa_desert_outpost`, `ffa_frostfall`, `ffa_netherforge`, `ffa_sakura_garden`.
+2. Importer backup/restore is not implemented; current importer is deliberately non-destructive and refuses replacement.
+3. Requested Practice kit definitions are incomplete (acceptance checks for `nethpot`, `diamond_pot`, `mace`, `uhc`, `smp`).
+4. Full BedWars instance manager / live runtime extraction remains incomplete.
+5. Full Minigames instance manager / live runtime extraction remains incomplete.
 
 The preflight is static and does not replace compile or live-server acceptance.
 
@@ -70,7 +72,7 @@ The preflight is static and does not replace compile or live-server acceptance.
 - Backend registry validator: skipped because generated operator registry is absent.
 - `python -m compileall -q scripts maps/tools`: PASS.
 - JDK 21 compile of dependency-free BedWars state/controller/registry/runtime classes: PASS.
-- Installer static preflight: 17/17 source/config indicators; live multi-match and map review blockers remain.
+- Installer acceptance before Pass 69: 12/17. After FFA metadata coverage and correcting stale acceptance checks: 14/17; remaining static blockers are the requested Practice kit catalogue and BedWars/Minigames live instance integration.
 - Full Maven/Paper reactor: NOT RUN; Maven executable unavailable.
 - Live Paper integration: NOT RUN.
 
@@ -92,3 +94,11 @@ The preflight is static and does not replace compile or live-server acceptance.
 ## 7. Interpret old documentation carefully
 
 The repository contains historical pass changelogs and older status paragraphs. They record incremental changes at the time they were written and can contain narrower or stale statements. For current status, prioritize source code, `CURRENT_ENGINEERING_STATUS.md`, the current validation report in this handoff pack, and this knowledge base. Never promote a foundation API or source-level structural test into a claim of live production functionality.
+
+## Pass 70 update — BedWars Paper resource ownership
+
+The active BedWars runtime now owns a `BedwarsArenaResources` object bound to its session and world. Scoreboards, shop NPC entities, and countdown/generator task handles are held by this resource owner; close cancels tasks and removes NPCs. Shop interaction checks session-owned NPC identity, and active gameplay world operations resolve through the resource-bound world. Round reset closes the prior owner before re-creating the runtime. This remains a single-active-arena adapter: Bukkit team catalogue/alive state and complete multi-session event routing are still open. Validation: 29/29 Python regression scripts, Python compileall, Phase 0 26/26, single-server validator, and resource contract 10/10. Maven/live Paper not run.
+
+## Pass 71 update (2026-12-20)
+
+BedWars team status is now authoritative in `BedwarsMatchController`/`BedwarsMatchState`. The Bukkit `BwTeam` wrapper retains map/config metadata only; duplicate alive, bedAlive, and active fields were removed. Respawn, elimination, win detection, generator activation, bed-break notifications, and scoreboard status read controller snapshots. Round cleanup relies on the session-owned runtime/controller reset. Validation: 30/30 Python regression scripts passed; Python compileall passed. Maven and live Paper were not run. Simultaneous live multi-arena support is still incomplete because match phase/countdown/timing and active-session adapter wiring remain global. Next: move match lifecycle/countdown/timing into per-session runtime and add session-aware event routing; then extract equivalent runtime ownership for Minigames.

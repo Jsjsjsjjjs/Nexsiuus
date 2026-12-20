@@ -1,78 +1,67 @@
 package dev.nexus.bedwars;
 
-import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
-import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
-/** Bukkit-facing resources owned by exactly one BedWars arena session. */
-final class BedwarsArenaResources implements BedwarsArenaResourceOwner {
-    final Map<String, Bedwars.BwTeam> teams = new LinkedHashMap<>();
-    final Set<UUID> shopNpcIds = new HashSet<>();
-    final Map<UUID, Scoreboard> scoreboards = new HashMap<>();
-    final Map<UUID, Scoreboard> previousScoreboards = new HashMap<>();
-    final Map<UUID, Entity> shopEntities = new HashMap<>();
-    Location waitingSpawn;
-    int teamSize = 1;
-    BukkitTask countdownTask;
-    private final Set<BukkitTask> scheduledTasks = new HashSet<>();
+/** Paper resources whose lifetime is bounded by one BedWars match session. */
+public final class BedwarsArenaResources implements AutoCloseable {
+    private final String sessionId;
+    private final String worldName;
+    private final World world;
+    private final Map<UUID, Scoreboard> scoreboards = new HashMap<>();
+    private final Map<UUID, Entity> shopEntities = new HashMap<>();
+    private final List<BukkitTask> tasks = new ArrayList<>();
+    private boolean closed;
 
-    void trackShopEntity(Entity entity) {
-        if (entity == null) return;
-        shopNpcIds.add(entity.getUniqueId());
-        shopEntities.put(entity.getUniqueId(), entity);
+    public BedwarsArenaResources(String sessionId, World world) {
+        if (sessionId == null || sessionId.isBlank() || world == null)
+            throw new IllegalArgumentException("session ID and world are required");
+        this.sessionId = sessionId;
+        this.world = world;
+        this.worldName = world.getName();
     }
 
-    void removeShopEntity(UUID id) {
-        shopNpcIds.remove(id);
-        Entity entity = shopEntities.remove(id);
-        if (entity != null && entity.isValid()) entity.remove();
+    public String sessionId() { return sessionId; }
+    public String worldName() { return worldName; }
+    public World world() { ensureOpen(); return world; }
+    public boolean owns(World world) { return !closed && world != null && worldName.equals(world.getName()); }
+    public Scoreboard scoreboard(UUID player) { return scoreboards.get(player); }
+    public Scoreboard putScoreboard(UUID player, Scoreboard board) {
+        ensureOpen();
+        if (player == null || board == null) throw new IllegalArgumentException("player and scoreboard required");
+        return scoreboards.put(player, board);
     }
-
-    void cancelCountdown() {
-        if (countdownTask != null) {
-            countdownTask.cancel();
-            countdownTask = null;
-        }
+    public void removePlayer(UUID player) { scoreboards.remove(player); }
+    public boolean registerShopEntity(Entity entity) {
+        ensureOpen();
+        if (entity == null || !worldName.equals(entity.getWorld().getName())) return false;
+        return shopEntities.putIfAbsent(entity.getUniqueId(), entity) == null;
     }
-
-    Scoreboard scoreboard(UUID id) { return scoreboards.get(id); }
-
-    void assignScoreboard(Player player, Scoreboard scoreboard) {
-        if (player == null || scoreboard == null) return;
-        previousScoreboards.putIfAbsent(player.getUniqueId(), player.getScoreboard());
-        player.setScoreboard(scoreboard);
+    public boolean isShopEntity(UUID entityId) { return !closed && entityId != null && shopEntities.containsKey(entityId); }
+    public void trackTask(BukkitTask task) {
+        ensureOpen();
+        if (task == null) throw new IllegalArgumentException("task required");
+        tasks.add(task);
     }
-
-    void clearScoreboard(UUID id) {
-        scoreboards.remove(id);
-        Scoreboard previous = previousScoreboards.remove(id);
-        Player player = Bukkit.getPlayer(id);
-        if (player != null && previous != null) player.setScoreboard(previous);
+    public void cancelTasks() { for (BukkitTask task : List.copyOf(tasks)) task.cancel(); tasks.clear(); }
+    public void clearRoundEntities() {
+        for (Entity entity : List.copyOf(shopEntities.values())) if (entity.isValid()) entity.remove();
+        shopEntities.clear();
     }
-
-    void trackTask(BukkitTask task) {
-        if (task != null) scheduledTasks.add(task);
-    }
-
-    @Override
-    public void close() {
-        cancelCountdown();
-        for (BukkitTask task : Set.copyOf(scheduledTasks)) task.cancel();
-        scheduledTasks.clear();
-        for (UUID id : Set.copyOf(shopEntities.keySet())) removeShopEntity(id);
-        for (UUID id : Set.copyOf(previousScoreboards.keySet())) clearScoreboard(id);
+    private void ensureOpen() { if (closed) throw new IllegalStateException("arena resources are closed"); }
+    @Override public void close() {
+        if (closed) return;
+        closed = true;
+        cancelTasks();
         scoreboards.clear();
-        previousScoreboards.clear();
-        teams.clear();
+        clearRoundEntities();
     }
 }

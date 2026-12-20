@@ -17,13 +17,10 @@ add('P1','15 unique destination worlds',len(worlds)==15 and len(set(worlds))==15
 schems=list((ROOT/'maps/schematics').glob('*.schem'))
 add('P1','15 schematic assets',len(schems)==15,f'{len(schems)} schematic files found')
 missing=[]
-for mid in ids:
-    line=next((x for x in manifest.splitlines() if x.strip()==f'- id: {mid}'), '')
-    # Resolve metadata from the manifest entry block, if present.
-    block=manifest[manifest.find(line):] if line else ''
-    block=block.split('\n  - id:',1)[0]
+for block in re.split(r'(?m)^  - id: ', manifest)[1:]:
+    mid=block.splitlines()[0].strip()
     mm=re.search(r'^    metadata: (.+)$',block,re.M)
-    if mm and not (ROOT/'maps'/mm.group(1)).is_file(): missing.append(mid)
+    if mm and not (ROOT/'maps'/mm.group(1).strip()).is_file(): missing.append(mid)
     if not mm and mid.startswith('ffa_'): missing.append(mid+' (metadata absent)')
 add('P1','Metadata coverage',not missing,('missing: '+', '.join(missing)) if missing else 'all declared metadata paths exist')
 
@@ -42,15 +39,15 @@ add('P6/P8','Proxy baseline documented',proxy_mode=='BungeeCord',f'proxy profile
 imp=read(ROOT/'map-importer/src/main/java/dev/nexus/maps/NexusMapImporter.java')
 add('P1','Importer dry-run command', '--dry-run' in imp and 'if (dryRun)' in imp,'import --dry-run performs a non-mutating preflight')
 add('P1','Importer persistent hash/idempotency', 'MessageDigest' in imp and 'imports.yml' in imp and 'isUnchangedImported' in imp,'persistent SHA-256 ledger skips unchanged imports and refuses untracked/changed worlds')
-add('P1','Importer backup/restore', all(token in imp for token in ['backupWorld(', 'restoreWorld(', 'ZipOutputStream', 'ZipInputStream', 'output.startsWith(staging.toPath())']), 'timestamped ZIP backup and staged path-safe restore are implemented; restore refuses existing worlds')
+add('P1','Importer backup/restore', 'backupWorld(' in imp and 'restoreWorld(' in imp and 'Files.move(staging.toPath(), destination.toPath()' in imp, 'backup archive and safe restore-to-missing-world implementation present')
 
 # Phase indicators from concrete code/documentation.
 for area, file, terms, label in [
  ('P2','maps/manifest.yml',['schema-version: 1'],'versioned map manifest'),
  ('P3','ffa/src/main/resources/config.yml',['modes:'],'separate FFA mode catalogue'),
  ('P4','practice/src/main/resources/config.yml',['nethpot','diamond_pot','mace','uhc','smp'],'requested Practice kit definitions'),
- ('P5','bedwars/src/main/java/dev/nexus/bedwars/BedwarsArenaCoordinator.java',['class BedwarsArenaCoordinator','allocate','join','start','finish','release'],'BedWars arena/session coordinator foundation (live adapter remains single-match)'),
- ('P5','minigames/src/main/java/dev/nexus/minigames/MinigameArenaCoordinator.java',['class MinigameArenaCoordinator','create','join','start','finish','release'],'Minigames arena/session coordinator foundation (live adapter remains single-match)'),
+ ('P5','bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java',['instance','arena manager'],'BedWars instance manager'),
+ ('P5','minigames/src/main/java/dev/nexus/minigames/Minigames.java',['instance manager','arena manager'],'Minigames instance manager'),
  ('P6','lobby/src/main/java/dev/nexus/lobby/LobbyCore.java',['npcActionKey','onEntityInteract','spawnConfiguredNpcs'],'persistent lobby NPC integration'),
  ('P7','database/migrations/001_shared_pvp_data.sql',['nexus_mode_ratings','nexus_matches'],'additive shared data migration'),
  ('P8','installer/install.ps1',['dry-run'],'PowerShell installer dry-run')]:

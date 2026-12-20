@@ -16,19 +16,15 @@ public final class BedwarsArenaRuntime {
     private final String sessionId;
     private final String worldName;
     private final BedwarsMatchController controller;
-    private final BedwarsArenaResourceOwner resources;
     private final Map<UUID, String> teamByPlayer = new LinkedHashMap<>();
     private final Set<String> placedBlockKeys = new LinkedHashSet<>();
     private final Map<UUID, String> armorTiers = new LinkedHashMap<>();
     private final Map<UUID, CombatHit> lastHits = new LinkedHashMap<>();
+    private BedwarsArenaResources resources;
 
     public record CombatHit(UUID attacker, long timestampMillis) {}
 
     public BedwarsArenaRuntime(String sessionId, String worldName, BedwarsMatchController controller) {
-        this(sessionId, worldName, controller, () -> { });
-    }
-
-    BedwarsArenaRuntime(String sessionId, String worldName, BedwarsMatchController controller, BedwarsArenaResourceOwner resources) {
         if (sessionId == null || !sessionId.equalsIgnoreCase(controller == null ? null : controller.matchId()))
             throw new IllegalArgumentException("runtime and controller session IDs must match");
         if (worldName == null || !worldName.matches("[A-Za-z0-9_-]{1,64}"))
@@ -36,14 +32,18 @@ public final class BedwarsArenaRuntime {
         this.sessionId = sessionId;
         this.worldName = worldName;
         this.controller = java.util.Objects.requireNonNull(controller, "controller");
-        this.resources = java.util.Objects.requireNonNull(resources, "resources");
     }
 
     public String sessionId() { return sessionId; }
     public String worldName() { return worldName; }
     public BedwarsMatchController controller() { return controller; }
-    BedwarsArenaResourceOwner resources() { return resources; }
-    public void close() { resources.close(); }
+    public BedwarsArenaResources resources() { return resources; }
+    public void attachResources(BedwarsArenaResources resources) {
+        if (resources == null || !sessionId.equalsIgnoreCase(resources.sessionId()) || !worldName.equalsIgnoreCase(resources.worldName()))
+            throw new IllegalArgumentException("arena resources must belong to this session and world");
+        if (this.resources != null && this.resources != resources) throw new IllegalStateException("arena resources already attached");
+        this.resources = resources;
+    }
     public Map<UUID, String> teamAssignments() { return Map.copyOf(teamByPlayer); }
     public Set<UUID> players() { return Set.copyOf(teamByPlayer.keySet()); }
     public Set<String> placedBlockKeys() { return Set.copyOf(placedBlockKeys); }
@@ -99,6 +99,8 @@ public final class BedwarsArenaRuntime {
     /** Reset round data only after the owning match has finished. */
     public void resetForNextRound() {
         if (controller.state().running()) throw new IllegalStateException("cannot reset a running arena");
+        if (resources != null) resources.close();
+        resources = null;
         teamByPlayer.clear();
         armorTiers.clear();
         lastHits.clear();

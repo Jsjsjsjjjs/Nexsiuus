@@ -1,5 +1,6 @@
 {
-  "type": "ffa",
+  "schema-version": 1,
+  "map-id": "ffa_sakura_garden",
   "size": [
     121,
     52,
@@ -7,69 +8,48 @@
   ],
   "spawns": [
     [
-      60.5,
-      16.0,
-      60.5,
-      0.0,
-      0.0
+      76.1,
+      10.0,
+      76.1
     ],
     [
-      32.5,
-      20.0,
-      32.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      76.1
     ],
     [
-      88.5,
-      20.0,
-      32.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      44.9
     ],
     [
-      32.5,
-      20.0,
-      88.5,
-      0.0,
-      0.0
+      76.1,
+      10.0,
+      44.9
     ],
     [
-      88.5,
-      20.0,
-      88.5,
-      0.0,
-      0.0
+      80.8,
+      10.0,
+      68.9
     ],
     [
-      60.5,
-      20.0,
-      25.5,
-      0.0,
-      0.0
+      52.1,
+      10.0,
+      80.8
     ],
     [
-      25.5,
-      20.0,
-      60.5,
-      0.0,
-      0.0
+      40.2,
+      10.0,
+      52.1
     ],
     [
-      95.5,
-      20.0,
-      60.5,
-      0.0,
-      0.0
-    ],
-    [
-      60.5,
-      20.0,
-      95.5,
-      0.0,
-      0.0
+      68.9,
+      10.0,
+      40.2
     ]
   ],
-  "operator-review-required": true,
-  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+  "coordinate-space": "schematic-relative",
+  "spawn-source": "maps/tools/build_ffa_maps.py authored geometry",
+  "operator-verification-required": true,
+  "spawn-placement-note": "on the base floor, offset from cardinal paths and garden structures"
 }

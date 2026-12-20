@@ -73,8 +73,3 @@ On a build host with Java 21, Maven 3.9+, and repository access, run `python3 sc
 
 The default Maven build and installer now target one Paper server: eight Paper plugins, local-world routing, and a single-server deployment bundle. The BungeeCord module is optional and excluded by default. See `docs/PASS_42_CHANGELOG.md`. Maven compilation and live Paper testing remain outstanding.
 Map metadata contract and importer validation: `docs/MAP_METADATA_CONTRACT.md`.
-
-
-## Latest implementation status
-
-See [`docs/IMPLEMENTATION_UPDATE_2026-12-20.md`](docs/IMPLEMENTATION_UPDATE_2026-12-20.md) for the latest completed work, validation results, and remaining release blockers.

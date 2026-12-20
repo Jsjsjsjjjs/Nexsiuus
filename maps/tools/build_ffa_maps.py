@@ -4,6 +4,7 @@ from pathlib import Path
 import math, sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_schematics import Build
+from generate_ffa_metadata import main as generate_ffa_metadata
 OUT=Path(__file__).resolve().parents[1]/'schematics'
 C=60
 
@@ -125,3 +126,4 @@ def sakura():
 
 if __name__=='__main__':
  for fn in [colosseum,ashen,voidlands,neon,desert,frostfall,netherforge,sakura]: fn()
+ generate_ffa_metadata()

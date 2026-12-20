@@ -1,16 +1,12 @@
-# Pass 65 — BedWars resource lifecycle hardening
+# NEXUS Pass 65 — Safe arena recycling
 
-## Implemented
-- BedWars arena resources now preserve each participant's pre-match scoreboard and restore it when that participant leaves or the plugin shuts down.
-- The sidebar assignment path records the original scoreboard before applying the arena scoreboard.
-- The countdown, generator loop, match heartbeat, scoreboard refresh, delayed respawn, and delayed match-end callbacks are registered with the arena resource owner for shutdown cancellation.
-- Respawn callbacks now require the player to remain a member of the currently registered match.
-- The delayed end-of-match callback captures and validates its session ID and runtime before performing round reset/routing, preventing stale callbacks from mutating a later session.
+- Added explicit deletion of unloaded, NEXUS-owned arena world folders in BedWars and Minigames.
+- Release now refuses to proceed while a world is loaded with players, unloads the world first, deletes its validated world folder, and only then closes/removes the session registry entry.
+- Release can resume after a prior unload succeeded but folder deletion failed; it detects an already-unloaded world and retries deletion.
+- Folder deletion is constrained to the server world-container root, requires the expected NEXUS module prefix and a valid `level.dat`, and rejects symbolic links.
+- Failed `WorldCreator` loads attempt to clean up the newly copied arena folder.
+- Added `scripts/test_arena_recycling.py` source-level checks.
 
-## Validation
-- Python source/contract tests: run separately; see the handoff for exact outcomes.
-- `compileall`: passed.
-- Maven/Paper compilation and live-server verification were not available in this environment.
+## Limitations
 
-## Scope note
-- This remains the project's required single-Paper-server architecture. The BedWars Bukkit adapter still has one active match runtime; this pass hardens resource ownership and stale-task behavior rather than claiming simultaneous live arena support.
+This improves lifecycle safety for an allocated arena, but the current gameplay classes still maintain plugin-wide state and do not yet route live gameplay into multiple simultaneous sessions. No Maven build or live Paper test is claimed.

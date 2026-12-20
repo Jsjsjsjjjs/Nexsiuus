@@ -6,7 +6,7 @@
       "source": "bedwars/src/main/java/dev/nexus/bedwars/Bedwars.java",
       "signals": {
         "singleton_state_field": true,
-        "single_player_membership_set": false,
+        "single_player_membership_set": true,
         "single_world_field": true,
         "session_manager_type": false
       },
@@ -18,7 +18,7 @@
       "source": "minigames/src/main/java/dev/nexus/minigames/Minigames.java",
       "signals": {
         "singleton_state_field": true,
-        "single_player_membership_set": false,
+        "single_player_membership_set": true,
         "single_world_field": true,
         "session_manager_type": false
       },

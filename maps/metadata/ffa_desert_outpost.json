@@ -1,5 +1,6 @@
 {
-  "type": "ffa",
+  "schema-version": 1,
+  "map-id": "ffa_desert_outpost",
   "size": [
     121,
     52,
@@ -7,69 +8,48 @@
   ],
   "spawns": [
     [
+      82.5,
+      10.0,
+      60.5
+    ],
+    [
+      76.1,
+      10.0,
+      76.1
+    ],
+    [
       60.5,
       10.0,
-      60.5,
-      0.0,
-      0.0
+      82.5
     ],
     [
-      30.5,
-      16.0,
-      30.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      76.1
     ],
     [
-      90.5,
-      16.0,
-      30.5,
-      0.0,
-      0.0
+      38.5,
+      10.0,
+      60.5
     ],
     [
-      30.5,
-      16.0,
-      90.5,
-      0.0,
-      0.0
-    ],
-    [
-      90.5,
-      16.0,
-      90.5,
-      0.0,
-      0.0
+      44.9,
+      10.0,
+      44.9
     ],
     [
       60.5,
-      13.0,
-      25.5,
-      0.0,
-      0.0
+      10.0,
+      38.5
     ],
     [
-      25.5,
-      13.0,
-      60.5,
-      0.0,
-      0.0
-    ],
-    [
-      95.5,
-      13.0,
-      60.5,
-      0.0,
-      0.0
-    ],
-    [
-      60.5,
-      13.0,
-      95.5,
-      0.0,
-      0.0
+      76.1,
+      10.0,
+      44.9
     ]
   ],
-  "operator-review-required": true,
-  "coordinate-note": "Automatically selected nearest free-air standing blocks around the candidate pads documented in FFA-MAP-PACK.md. Still inspect in-game before public use."
+  "coordinate-space": "schematic-relative",
+  "spawn-source": "maps/tools/build_ffa_maps.py authored geometry",
+  "operator-verification-required": true,
+  "spawn-placement-note": "on the base floor between the central courtyard and outer oasis structures"
 }
